@@ -77,7 +77,7 @@ const CHALLENGES = [
     level: 3,
     title: 'THE ANCIENT TEMPLE',
     description: 'Unlock the secrets of the ancient temple.',
-    question: 'Complete the sentence: If I had more time, I ___ travel.',
+    question: 'If I had more time, I ___ travel.',
     options: ['will', 'would', 'am', 'was'],
     answer: 1,
     explanation: 'The second conditional uses would + base verb.'
@@ -142,6 +142,7 @@ export default function App() {
   const [role, setRole] = useState('');
   const [myTeam, setMyTeam] = useState('');
   const [busy, setBusy] = useState(false);
+  const [previewMode, setPreviewMode] = useState(false);
 
   const currentChallenge =
     CHALLENGES[roomData?.currentChallengeIndex || 0];
@@ -172,8 +173,56 @@ export default function App() {
         return;
       }
 
+      setPreviewMode(false);
       setRole('teacher');
       setScreen('create');
+
+    } catch (error) {
+      alert(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function teacherPreview() {
+    try {
+      setBusy(true);
+
+      let user = auth.currentUser;
+
+      if (
+        !user ||
+        user.email !== TEACHER_EMAIL ||
+        !user.emailVerified
+      ) {
+        const result = await signInWithPopup(auth, googleProvider);
+        user = result.user;
+      }
+
+      if (
+        user.email !== TEACHER_EMAIL ||
+        !user.emailVerified
+      ) {
+        await signOut(auth);
+        alert('This account is not authorized as teacher.');
+        return;
+      }
+
+      setPreviewMode(true);
+      setRole('teacher');
+      setRoomCode('PREVIEW');
+      setMyTeam('wolf');
+      setPlayers([]);
+
+      setRoomData({
+        status: 'started',
+        currentChallengeIndex: 0,
+        scores: { ...INITIAL_SCORES },
+        eliminatedTeams: [],
+        answerRevealed: false
+      });
+
+      setScreen('island');
 
     } catch (error) {
       alert(error.message);
@@ -225,6 +274,7 @@ export default function App() {
         createdAt: serverTimestamp()
       });
 
+      setPreviewMode(false);
       setRoomCode(code);
       setRole('teacher');
       setScreen('lobby');
@@ -313,6 +363,7 @@ export default function App() {
         return team.id;
       });
 
+      setPreviewMode(false);
       setMyTeam(assignedTeam);
       setRoomCode(code);
       setRole('player');
@@ -353,6 +404,14 @@ export default function App() {
 
   async function updateGame(fields) {
     if (role !== 'teacher' || !roomCode) return;
+
+    if (previewMode) {
+      setRoomData(previous => ({
+        ...previous,
+        ...fields
+      }));
+      return;
+    }
 
     try {
       setBusy(true);
@@ -441,7 +500,17 @@ export default function App() {
     });
   }
 
+  function exitPreview() {
+    setPreviewMode(false);
+    setRoomData(null);
+    setRoomCode('');
+    setMyTeam('');
+    setScreen('home');
+  }
+
   useEffect(() => {
+    if (previewMode) return;
+
     if (!roomCode || !['lobby', 'island'].includes(screen)) return;
 
     const roomRef = doc(db, 'rooms', roomCode);
@@ -485,7 +554,7 @@ export default function App() {
       unsubscribeRoom();
       unsubscribePlayers();
     };
-  }, [screen, roomCode]);
+  }, [screen, roomCode, previewMode]);
 
   return (
     <main className="game">
@@ -536,6 +605,18 @@ export default function App() {
             >
               <span className="plank-symbol">✧</span>
               <span>JOIN THE ADVENTURE</span>
+              <span className="plank-arrow">›</span>
+            </button>
+
+            <button
+              className="wood-button"
+              onClick={teacherPreview}
+              disabled={busy}
+            >
+              <span className="plank-symbol">✦</span>
+              <span>
+                {busy ? 'PLEASE WAIT...' : 'TEACHER PREVIEW'}
+              </span>
               <span className="plank-arrow">›</span>
             </button>
           </section>
@@ -675,6 +756,13 @@ export default function App() {
 
         {screen === 'island' && roomData && (
           <section className="menu island-menu">
+
+            {previewMode && (
+              <p className="muted">
+                ✨ TEACHER PREVIEW MODE — TEST GAME ONLY
+              </p>
+            )}
+
             <p className="menu-intro">
               {roomData.status === 'finished'
                 ? 'THE EXPEDITION IS COMPLETE'
@@ -716,7 +804,9 @@ export default function App() {
                   {roomData.answerRevealed && (
                     <div className="player">
                       <strong>
-                        Correct answer: {String.fromCharCode(65 + currentChallenge.answer)}
+                        Correct answer: {
+                          String.fromCharCode(65 + currentChallenge.answer)
+                        }
                       </strong>
                       <p>{currentChallenge.explanation}</p>
                     </div>
@@ -791,9 +881,7 @@ export default function App() {
                     <button
                       className="wood-button"
                       onClick={() => awardPoint(team.id)}
-                      disabled={
-                        busy || eliminatedTeams.includes(team.id)
-                      }
+                      disabled={busy || eliminatedTeams.includes(team.id)}
                     >
                       +1 POINT
                     </button>
@@ -809,9 +897,7 @@ export default function App() {
                     <button
                       className="wood-button back-button"
                       onClick={() => eliminateTeam(team.id)}
-                      disabled={
-                        busy || eliminatedTeams.includes(team.id)
-                      }
+                      disabled={busy || eliminatedTeams.includes(team.id)}
                     >
                       ELIMINATE TEAM
                     </button>
@@ -837,6 +923,40 @@ export default function App() {
                 </button>
               </div>
             )}
+
+            {roomData.status === 'finished' && role === 'teacher' && (
+              <div className="team-card">
+                <h3>GAME FINISHED</h3>
+
+                {previewMode && (
+                  <button
+                    className="wood-button"
+                    onClick={exitPreview}
+                  >
+                    EXIT PREVIEW
+                  </button>
+                )}
+
+                {!previewMode && (
+                  <button
+                    className="wood-button"
+                    onClick={() => setScreen('home')}
+                  >
+                    BACK TO HOME
+                  </button>
+                )}
+              </div>
+            )}
+
+            {previewMode && roomData.status !== 'finished' && (
+              <button
+                className="wood-button back-button"
+                onClick={exitPreview}
+              >
+                EXIT PREVIEW
+              </button>
+            )}
+
           </section>
         )}
 
@@ -847,6 +967,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
