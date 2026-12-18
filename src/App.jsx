@@ -44,6 +44,7 @@ export default function App() {
 
       setRole('teacher');
       setScreen('create');
+
     } catch (error) {
       alert(error.message);
     } finally {
@@ -163,155 +164,73 @@ export default function App() {
 
   return (
     <main className="game">
-      <style>{`
-        * {
-          box-sizing: border-box;
-        }
 
-        body {
-          margin: 0;
-          background: #071712;
-          color: #f5f0df;
-          font-family: Arial, sans-serif;
-        }
+      <section className="panel adventure-panel">
 
-        .game {
-          min-height: 100vh;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 24px;
-          background:
-            radial-gradient(circle at top, #173c2d, #071712 65%);
-        }
+        <header className="brand">
 
-        .panel {
-          width: 100%;
-          max-width: 460px;
-          padding: 35px 25px;
-          text-align: center;
-          background: rgba(13, 35, 27, 0.95);
-          border: 1px solid #b99b55;
-          border-radius: 18px;
-          box-shadow: 0 15px 50px #0008;
-        }
+          <div className="brand-mark">
+            <span className="brand-compass">✥</span>
+            <span className="brand-leaves">❧</span>
+          </div>
 
-        h1 {
-          color: #d7bd78;
-          font-size: 34px;
-          letter-spacing: 3px;
-          margin-bottom: 8px;
-        }
+          <p className="brand-kicker">
+            THE ULTIMATE SURVIVAL CHALLENGE
+          </p>
 
-        h2 {
-          color: #d7bd78;
-          margin-bottom: 25px;
-        }
+          <h1 className="brand-title">
+            LINGO
+          </h1>
 
-        h3 {
-          color: #d7bd78;
-        }
+          <h2 className="brand-subtitle">
+            SURVIVOR
+          </h2>
 
-        .tagline {
-          color: #c4c9b9;
-          margin-bottom: 30px;
-        }
+          <div className="brand-divider">
+            <span>✦</span>
+          </div>
 
-        input {
-          display: block;
-          width: 100%;
-          padding: 15px;
-          margin: 12px 0;
-          border: 1px solid #607766;
-          border-radius: 9px;
-          background: #10271e;
-          color: white;
-          font-size: 16px;
-          outline: none;
-        }
+          <p className="tagline">
+            Think Fast. Speak Smart. Survive Together.
+          </p>
 
-        input:focus {
-          border-color: #d7bd78;
-        }
-
-        button {
-          width: 100%;
-          padding: 15px;
-          margin-top: 13px;
-          border: none;
-          border-radius: 9px;
-          background: #c4a45b;
-          color: #102016;
-          font-size: 15px;
-          font-weight: bold;
-          cursor: pointer;
-        }
-
-        button:disabled {
-          opacity: 0.5;
-          cursor: not-allowed;
-        }
-
-        .secondary {
-          background: transparent;
-          border: 1px solid #c4a45b;
-          color: #e6d6a8;
-        }
-
-        .code {
-          font-size: 35px;
-          letter-spacing: 8px;
-          color: #e2c77e;
-          padding: 18px;
-          border: 1px dashed #c4a45b;
-          border-radius: 10px;
-          margin: 20px 0;
-        }
-
-        .player {
-          padding: 13px;
-          margin: 9px 0;
-          background: #18382a;
-          border: 1px solid #45624e;
-          border-radius: 8px;
-          text-align: left;
-        }
-
-        .muted {
-          color: #b7c3b5;
-          font-size: 14px;
-        }
-      `}</style>
-
-      <section className="panel">
+        </header>
 
         {screen === 'home' && (
-          <>
-            <h1>LINGO</h1>
-            <h2>SURVIVOR</h2>
-            <p className="tagline">
-              Think Fast. Speak Smart. Survive Together.
+          <div className="screen-content">
+
+            <p className="section-eyebrow">
+              YOUR ADVENTURE BEGINS HERE
             </p>
 
             <button
+              className="wood-button"
               onClick={teacherLogin}
               disabled={busy}
             >
-              {busy ? 'PLEASE WAIT...' : 'TEACHER: CREATE GAME'}
+              {busy ? 'PLEASE WAIT...' : '⚑  TEACHER: CREATE GAME'}
             </button>
 
             <button
-              className="secondary"
+              className="wood-button secondary"
               onClick={() => setScreen('join')}
             >
-              JOIN GAME
+              ⚒  JOIN THE EXPEDITION
             </button>
-          </>
+
+          </div>
         )}
 
         {screen === 'create' && (
-          <>
-            <h2>CREATE YOUR GAME</h2>
+          <div className="screen-content">
+
+            <p className="section-eyebrow">
+              PREPARE YOUR EXPEDITION
+            </p>
+
+            <h2 className="screen-title">
+              CREATE YOUR GAME
+            </h2>
 
             <input
               placeholder="Teacher name"
@@ -320,24 +239,33 @@ export default function App() {
             />
 
             <button
+              className="wood-button"
               onClick={createGame}
               disabled={busy}
             >
-              {busy ? 'CREATING...' : 'CREATE ROOM'}
+              {busy ? 'CREATING...' : '⚑  CREATE ROOM'}
             </button>
 
             <button
-              className="secondary"
+              className="wood-button secondary"
               onClick={() => setScreen('home')}
             >
               BACK
             </button>
-          </>
+
+          </div>
         )}
 
         {screen === 'join' && (
-          <>
-            <h2>JOIN THE SURVIVAL</h2>
+          <div className="screen-content">
+
+            <p className="section-eyebrow">
+              A NEW JOURNEY AWAITS
+            </p>
+
+            <h2 className="screen-title">
+              JOIN THE SURVIVAL
+            </h2>
 
             <input
               placeholder="Your name"
@@ -352,29 +280,45 @@ export default function App() {
             />
 
             <button
+              className="wood-button"
               onClick={joinGame}
               disabled={busy}
             >
-              {busy ? 'JOINING...' : 'JOIN ROOM'}
+              {busy ? 'JOINING...' : '⚑  JOIN EXPEDITION'}
             </button>
 
             <button
-              className="secondary"
+              className="wood-button secondary"
               onClick={() => setScreen('home')}
             >
               BACK
             </button>
-          </>
+
+          </div>
         )}
 
         {screen === 'lobby' && (
-          <>
-            <h2>SURVIVOR LOBBY</h2>
+          <div className="screen-content">
 
-            <p className="muted">YOUR ROOM CODE</p>
-            <div className="code">{roomCode}</div>
+            <p className="section-eyebrow">
+              THE EXPEDITION IS GATHERING
+            </p>
 
-            <h3>Players ({players.length})</h3>
+            <h2 className="screen-title">
+              SURVIVOR LOBBY
+            </h2>
+
+            <p className="muted">
+              YOUR ROOM CODE
+            </p>
+
+            <div className="code">
+              {roomCode}
+            </div>
+
+            <h3 className="players-title">
+              SURVIVORS ({players.length})
+            </h3>
 
             {players.length === 0 && (
               <p className="muted">
@@ -384,7 +328,7 @@ export default function App() {
 
             {players.map((player, index) => (
               <div className="player" key={player.uid || index}>
-                {player.name}
+                ⚑ {player.name}
               </div>
             ))}
 
@@ -393,11 +337,20 @@ export default function App() {
                 Waiting for survivors to join...
               </p>
             )}
-          </>
+
+          </div>
         )}
 
+        <footer className="game-footer">
+          <span>✦</span>
+          LINGO CLUB
+          <span>✦</span>
+        </footer>
+
       </section>
+
     </main>
   );
 }
+
 
