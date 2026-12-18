@@ -1,13 +1,23 @@
+
+/* LINGO SURVIVOR — CINEMATIC ISLAND */
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #eef6ff;
-  color: #173b64;
+html {
+  min-height: 100%;
+  background: #06140f;
+}
+
+html body {
+  min-height: 100vh;
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #06140f;
+  color: #f4ecd7;
+  overflow-x: hidden;
 }
 
 #root {
@@ -22,28 +32,274 @@ button {
   cursor: pointer;
 }
 
-.container {
+/* CINEMATIC ISLAND BACKGROUND */
+
+.game.game {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  padding: 30px 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 75%, #315b37 0%, transparent 35%),
+    radial-gradient(ellipse at 15% 20%, #174735 0%, transparent 35%),
+    radial-gradient(ellipse at 85% 15%, #173b30 0%, transparent 35%),
+    linear-gradient(180deg, #071b19 0%, #102f28 42%, #071b19 100%);
+}
+
+/* Island silhouette and tropical atmosphere */
+
+.game.game::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 62%,
+      rgba(194, 161, 79, .25) 0%,
+      transparent 7%),
+    radial-gradient(ellipse at 50% 68%,
+      #284a2b 0%,
+      #193d2a 18%,
+      transparent 42%),
+    radial-gradient(ellipse at 25% 80%,
+      #173c2b 0%,
+      transparent 25%),
+    radial-gradient(ellipse at 75% 80%,
+      #173c2b 0%,
+      transparent 25%),
+    linear-gradient(180deg,
+      transparent 40%,
+      rgba(4, 17, 14, .55) 100%);
+  animation: islandGlow 7s ease-in-out infinite alternate;
+}
+
+.game.game::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center,
+      transparent 25%,
+      rgba(0, 0, 0, .55) 100%);
+}
+
+@keyframes islandGlow {
+  from { opacity: .7; }
+  to { opacity: 1; }
+}
+
+/* MAIN PANEL */
+
+.game .panel.panel {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 900px;
-  margin: auto;
-  padding: 30px 20px;
+  max-width: 490px;
+  padding: 42px 30px;
+  text-align: center;
+  background:
+    linear-gradient(145deg,
+      rgba(20, 48, 36, .94),
+      rgba(5, 22, 18, .96));
+  border: 1px solid rgba(211, 177, 101, .65);
+  border-radius: 20px;
+  box-shadow:
+    0 0 35px rgba(0, 0, 0, .5),
+    0 0 45px rgba(193, 155, 72, .09),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(12px);
+  animation: panelEnter .8s ease both;
 }
 
-h1 {
-  font-size: 38px;
-  font-weight: 800;
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
-p {
+/* TITLES */
+
+.game .panel h1 {
+  color: #e7ca82;
+  font-family: Georgia, serif;
+  font-size: clamp(36px, 8vw, 48px);
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-shadow: 0 0 25px rgba(218, 178, 91, .3);
+}
+
+.game .panel h2 {
+  color: #f2dfae;
+  font-size: 25px;
+  letter-spacing: 4px;
+  margin: 12px 0 25px;
+}
+
+.game .panel h3 {
+  color: #dfc17b;
+  font-size: 19px;
+  margin: 25px 0 15px;
+}
+
+.game .panel p {
   line-height: 1.7;
 }
 
-@media (max-width: 600px) {
-  h1 {
-    font-size: 28px;
-  }
+.game .panel .tagline {
+  color: #c6cbbd;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  margin: 15px 0 32px;
+}
 
-  .container {
-    padding: 20px 15px;
+/* BUTTONS */
+
+.game .panel button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 13px;
+  border: 1px solid #e0c17b;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #d9bd78, #a9843f);
+  color: #102117;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 1.5px;
+  transition: all .3s ease;
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+}
+
+.game .panel button:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, #f1d99b, #c5a35d);
+  box-shadow: 0 8px 25px rgba(210, 174, 98, .25);
+}
+
+.game .panel button:active {
+  transform: scale(.98);
+}
+
+.game .panel button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.game .panel button.secondary {
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid rgba(219, 190, 126, .65);
+  color: #ead9ae;
+}
+
+.game .panel button.secondary:hover {
+  background: rgba(207, 174, 103, .14);
+}
+
+/* INPUTS */
+
+.game .panel input {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 13px 0;
+  border: 1px solid #56725d;
+  border-radius: 9px;
+  background: rgba(4, 19, 14, .8);
+  color: #fff5df;
+  font-size: 15px;
+  outline: none;
+  transition: border .25s, box-shadow .25s;
+}
+
+.game .panel input::placeholder {
+  color: #9cae9e;
+}
+
+.game .panel input:focus {
+  border-color: #d8b96e;
+  box-shadow: 0 0 14px rgba(216, 185, 110, .15);
+}
+
+/* ROOM CODE */
+
+.game .panel .code {
+  padding: 20px 10px;
+  margin: 20px 0;
+  border: 1px dashed #d3b36e;
+  border-radius: 12px;
+  background: rgba(2, 15, 11, .65);
+  color: #f1d58f;
+  font-size: 35px;
+  letter-spacing: 8px;
+  text-shadow: 0 0 15px rgba(226, 194, 117, .3);
+}
+
+/* PLAYER LIST */
+
+.game .panel .player {
+  padding: 14px;
+  margin: 9px 0;
+  background: rgba(45, 79, 52, .55);
+  border: 1px solid rgba(143, 165, 116, .35);
+  border-radius: 9px;
+  color: #f1e7cf;
+  text-align: left;
+  animation: playerEnter .4s ease both;
+}
+
+@keyframes playerEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
   }
 }
+
+.game .panel .muted {
+  color: #b8c7b8;
+  font-size: 13px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .game.game {
+    padding: 18px 13px;
+  }
+
+  .game .panel.panel {
+    padding: 32px 20px;
+    border-radius: 16px;
+  }
+
+  .game .panel h1 {
+    font-size: 36px;
+    letter-spacing: 4px;
+  }
+
+  .game .panel h2 {
+    font-size: 21px;
+  }
+
+  .game .panel .code {
+    font-size: 29px;
+    letter-spacing: 6px;
+  }
+
+  .game .panel button {
+    padding: 15px 10px;
+  }
+}
+
