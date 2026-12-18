@@ -31,6 +31,108 @@ const TEAMS = [
   { id: 'lion', name: 'Lion Tribe', symbol: '🦁' }
 ];
 
+const CHALLENGES = [
+  {
+    level: 1,
+    title: 'THE LOST FOREST',
+    description: 'Find your way through the mysterious forest.',
+    question: 'Choose the correct sentence:',
+    options: [
+      'She go to school every day.',
+      'She goes to school every day.',
+      'She going to school every day.',
+      'She gone to school every day.'
+    ],
+    answer: 1,
+    explanation: 'We use goes with he, she and it in the present simple.'
+  },
+  {
+    level: 1,
+    title: 'THE LOST FOREST',
+    description: 'Complete the first forest challenge.',
+    question: 'What is the opposite of ancient?',
+    options: ['Old', 'Modern', 'Historic', 'Traditional'],
+    answer: 1,
+    explanation: 'Modern is the opposite of ancient.'
+  },
+  {
+    level: 2,
+    title: 'THE RIVER OF SECRETS',
+    description: 'Cross the dangerous river using your English skills.',
+    question: 'Choose the correct past form of "teach".',
+    options: ['Teached', 'Taught', 'Teaching', 'Teaches'],
+    answer: 1,
+    explanation: 'The past form of teach is taught.'
+  },
+  {
+    level: 2,
+    title: 'THE RIVER OF SECRETS',
+    description: 'Solve the river riddle.',
+    question: 'Which word is an adjective?',
+    options: ['Beautiful', 'Quickly', 'Happiness', 'Run'],
+    answer: 0,
+    explanation: 'Beautiful describes a noun, so it is an adjective.'
+  },
+  {
+    level: 3,
+    title: 'THE ANCIENT TEMPLE',
+    description: 'Unlock the secrets of the ancient temple.',
+    question: 'Complete the sentence: If I had more time, I ___ travel.',
+    options: ['will', 'would', 'am', 'was'],
+    answer: 1,
+    explanation: 'The second conditional uses would + base verb.'
+  },
+  {
+    level: 3,
+    title: 'THE ANCIENT TEMPLE',
+    description: 'Prove your knowledge to enter the temple.',
+    question: 'What does "generous" mean?',
+    options: [
+      'Always angry',
+      'Willing to give and share',
+      'Very lazy',
+      'Afraid of everything'
+    ],
+    answer: 1,
+    explanation: 'A generous person likes giving and sharing.'
+  },
+  {
+    level: 4,
+    title: 'THE FINAL SUMMIT',
+    description: 'Only the strongest teams can reach the summit.',
+    question: 'Choose the correct passive sentence:',
+    options: [
+      'The book wrote by Ali.',
+      'The book was written by Ali.',
+      'The book is write by Ali.',
+      'The book writing by Ali.'
+    ],
+    answer: 1,
+    explanation: 'The passive form here is was + past participle.'
+  },
+  {
+    level: 4,
+    title: 'THE FINAL SUMMIT',
+    description: 'The final challenge awaits!',
+    question: 'Which expression means "to give up"?',
+    options: [
+      'Carry on',
+      'Look after',
+      'Give in',
+      'Find out'
+    ],
+    answer: 2,
+    explanation: 'Give in can mean to surrender or stop resisting.'
+  }
+];
+
+const INITIAL_SCORES = {
+  wolf: 0,
+  eagle: 0,
+  snake: 0,
+  lion: 0
+};
+
 export default function App() {
   const [screen, setScreen] = useState('home');
   const [name, setName] = useState('');
@@ -40,6 +142,20 @@ export default function App() {
   const [role, setRole] = useState('');
   const [myTeam, setMyTeam] = useState('');
   const [busy, setBusy] = useState(false);
+
+  const currentChallenge =
+    CHALLENGES[roomData?.currentChallengeIndex || 0];
+
+  const scores = roomData?.scores || INITIAL_SCORES;
+  const eliminatedTeams = roomData?.eliminatedTeams || [];
+
+  const activeTeams = TEAMS.filter(
+    team => !eliminatedTeams.includes(team.id)
+  );
+
+  const winningTeam = [...activeTeams].sort(
+    (a, b) => (scores[b.id] || 0) - (scores[a.id] || 0)
+  )[0];
 
   async function teacherLogin() {
     try {
@@ -102,6 +218,10 @@ export default function App() {
           snake: 0,
           lion: 0
         },
+        currentChallengeIndex: 0,
+        scores: { ...INITIAL_SCORES },
+        eliminatedTeams: [],
+        answerRevealed: false,
         createdAt: serverTimestamp()
       });
 
@@ -166,15 +286,13 @@ export default function App() {
           lion: 0
         };
 
-        const teamIndex = TEAMS.findIndex(
-          team => teamCounts[team.id] < 5
+        const team = TEAMS.find(
+          item => (teamCounts[item.id] || 0) < 5
         );
 
-        if (teamIndex === -1) {
+        if (!team) {
           throw new Error('All teams are full.');
         }
-
-        const team = TEAMS[teamIndex];
 
         transaction.set(playerRef, {
           uid: user.uid,
@@ -188,7 +306,7 @@ export default function App() {
           playerCount: count + 1,
           teamCounts: {
             ...teamCounts,
-            [team.id]: teamCounts[team.id] + 1
+            [team.id]: (teamCounts[team.id] || 0) + 1
           }
         });
 
@@ -219,6 +337,10 @@ export default function App() {
 
       await updateDoc(doc(db, 'rooms', roomCode), {
         status: 'started',
+        currentChallengeIndex: 0,
+        scores: { ...INITIAL_SCORES },
+        eliminatedTeams: [],
+        answerRevealed: false,
         startedAt: serverTimestamp()
       });
 
@@ -229,22 +351,118 @@ export default function App() {
     }
   }
 
+  async function updateGame(fields) {
+    if (role !== 'teacher' || !roomCode) return;
+
+    try {
+      setBusy(true);
+
+      await updateDoc(doc(db, 'rooms', roomCode), fields);
+
+    } catch (error) {
+      alert('Game update failed: ' + error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function revealAnswer() {
+    await updateGame({
+      answerRevealed: true
+    });
+  }
+
+  async function awardPoint(teamId) {
+    if (eliminatedTeams.includes(teamId)) return;
+
+    const updatedScores = {
+      ...scores,
+      [teamId]: (scores[teamId] || 0) + 1
+    };
+
+    await updateGame({
+      scores: updatedScores
+    });
+  }
+
+  async function removePoint(teamId) {
+    const updatedScores = {
+      ...scores,
+      [teamId]: Math.max(0, (scores[teamId] || 0) - 1)
+    };
+
+    await updateGame({
+      scores: updatedScores
+    });
+  }
+
+  async function nextChallenge() {
+    const nextIndex = (roomData?.currentChallengeIndex || 0) + 1;
+
+    if (nextIndex >= CHALLENGES.length) {
+      await updateGame({
+        status: 'finished',
+        finishedAt: serverTimestamp()
+      });
+      return;
+    }
+
+    await updateGame({
+      currentChallengeIndex: nextIndex,
+      answerRevealed: false
+    });
+  }
+
+  async function eliminateTeam(teamId) {
+    if (!window.confirm('Eliminate this team?')) return;
+
+    const updated = [...eliminatedTeams, teamId];
+
+    if (updated.length >= 3) {
+      await updateGame({
+        eliminatedTeams: updated,
+        status: 'finished',
+        finishedAt: serverTimestamp()
+      });
+      return;
+    }
+
+    await updateGame({
+      eliminatedTeams: updated
+    });
+  }
+
+  async function finishGame() {
+    if (!window.confirm('Finish the game now?')) return;
+
+    await updateGame({
+      status: 'finished',
+      finishedAt: serverTimestamp()
+    });
+  }
+
   useEffect(() => {
-    if (screen !== 'lobby' || !roomCode) return;
+    if (!roomCode || !['lobby', 'island'].includes(screen)) return;
 
     const roomRef = doc(db, 'rooms', roomCode);
     const playersRef = collection(db, 'rooms', roomCode, 'players');
 
-    const unsubscribeRoom = onSnapshot(roomRef, snapshot => {
-      if (!snapshot.exists()) return;
+    const unsubscribeRoom = onSnapshot(
+      roomRef,
+      snapshot => {
+        if (!snapshot.exists()) return;
 
-      const data = snapshot.data();
-      setRoomData(data);
+        const data = snapshot.data();
+        setRoomData(data);
 
-      if (data.status === 'started') {
-        setScreen('island');
+        if (data.status === 'started' || data.status === 'finished') {
+          setScreen('island');
+        }
+      },
+      error => {
+        alert('Could not load game: ' + error.message);
       }
-    });
+    );
 
     const unsubscribePlayers = onSnapshot(
       playersRef,
@@ -455,25 +673,170 @@ export default function App() {
           </section>
         )}
 
-        {screen === 'island' && (
+        {screen === 'island' && roomData && (
           <section className="menu island-menu">
-            <p className="menu-intro">THE EXPEDITION HAS BEGUN</p>
-            <h2 className="screen-title">WELCOME TO THE ISLAND</h2>
+            <p className="menu-intro">
+              {roomData.status === 'finished'
+                ? 'THE EXPEDITION IS COMPLETE'
+                : 'THE EXPEDITION HAS BEGUN'}
+            </p>
+
+            <h2 className="screen-title">
+              {roomData.status === 'finished'
+                ? 'THE SURVIVORS'
+                : 'WELCOME TO THE ISLAND'}
+            </h2>
 
             <p className="muted">
-              Your adventure starts now.
+              Room: {roomCode}
             </p>
+
+            {roomData.status !== 'finished' && currentChallenge && (
+              <>
+                <div className="team-card">
+                  <p className="menu-intro">
+                    LEVEL {currentChallenge.level} OF 4
+                  </p>
+
+                  <h2>{currentChallenge.title}</h2>
+
+                  <p>{currentChallenge.description}</p>
+                </div>
+
+                <div className="team-card">
+                  <h3>⚔️ THE CHALLENGE</h3>
+                  <p>{currentChallenge.question}</p>
+
+                  {currentChallenge.options.map((option, index) => (
+                    <div className="player" key={index}>
+                      {String.fromCharCode(65 + index)}. {option}
+                    </div>
+                  ))}
+
+                  {roomData.answerRevealed && (
+                    <div className="player">
+                      <strong>
+                        Correct answer: {String.fromCharCode(65 + currentChallenge.answer)}
+                      </strong>
+                      <p>{currentChallenge.explanation}</p>
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
+
+            {roomData.status === 'finished' && (
+              <div className="team-card">
+                <h2>🏆 THE WINNER</h2>
+                <h3>
+                  {winningTeam
+                    ? `${winningTeam.symbol} ${winningTeam.name}`
+                    : 'No winner'}
+                </h3>
+              </div>
+            )}
 
             <div className="team-card">
-              <h3>
-                {TEAMS.find(t => t.id === myTeam)?.symbol}{' '}
-                {TEAMS.find(t => t.id === myTeam)?.name || 'SURVIVOR'}
-              </h3>
+              <h3>🏆 TEAM LEADERBOARD</h3>
+
+              {TEAMS.map(team => (
+                <div className="player" key={team.id}>
+                  {team.symbol} {team.name}
+                  {' — '}
+                  {scores[team.id] || 0} points
+                  {eliminatedTeams.includes(team.id) && ' — ELIMINATED'}
+                </div>
+              ))}
             </div>
 
-            <p className="muted">
-              Prepare yourself for the challenges ahead...
-            </p>
+            {role === 'player' && (
+              <div className="team-card">
+                <h3>
+                  YOUR TEAM: {
+                    TEAMS.find(team => team.id === myTeam)?.name || 'SURVIVOR'
+                  }
+                </h3>
+                <p className="muted">
+                  Listen to your teacher and work with your team!
+                </p>
+              </div>
+            )}
+
+            {role === 'teacher' && roomData.status !== 'finished' && (
+              <div className="team-card">
+                <h3>🎮 TEACHER CONTROL PANEL</h3>
+
+                <p className="muted">
+                  Reveal the answer, award points and control the adventure.
+                </p>
+
+                <button
+                  className="wood-button"
+                  onClick={revealAnswer}
+                  disabled={busy || roomData.answerRevealed}
+                >
+                  <span className="plank-symbol">✦</span>
+                  <span>REVEAL ANSWER</span>
+                  <span className="plank-arrow">›</span>
+                </button>
+
+                <h3>AWARD POINTS</h3>
+
+                {TEAMS.map(team => (
+                  <div key={team.id}>
+                    <p className="player">
+                      {team.symbol} {team.name}: {scores[team.id] || 0}
+                    </p>
+
+                    <button
+                      className="wood-button"
+                      onClick={() => awardPoint(team.id)}
+                      disabled={
+                        busy || eliminatedTeams.includes(team.id)
+                      }
+                    >
+                      +1 POINT
+                    </button>
+
+                    <button
+                      className="wood-button back-button"
+                      onClick={() => removePoint(team.id)}
+                      disabled={busy || (scores[team.id] || 0) === 0}
+                    >
+                      -1 POINT
+                    </button>
+
+                    <button
+                      className="wood-button back-button"
+                      onClick={() => eliminateTeam(team.id)}
+                      disabled={
+                        busy || eliminatedTeams.includes(team.id)
+                      }
+                    >
+                      ELIMINATE TEAM
+                    </button>
+                  </div>
+                ))}
+
+                <button
+                  className="wood-button"
+                  onClick={nextChallenge}
+                  disabled={busy}
+                >
+                  <span className="plank-symbol">✦</span>
+                  <span>NEXT CHALLENGE ›</span>
+                  <span className="plank-arrow">›</span>
+                </button>
+
+                <button
+                  className="wood-button back-button"
+                  onClick={finishGame}
+                  disabled={busy}
+                >
+                  FINISH GAME
+                </button>
+              </div>
+            )}
           </section>
         )}
 
@@ -484,6 +847,7 @@ export default function App() {
     </main>
   );
 }
+
 
 
 
