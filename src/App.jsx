@@ -31,98 +31,106 @@ const TEAMS = [
   { id: 'lion', name: 'Lion Tribe', symbol: '🦁' }
 ];
 
-const CHALLENGES = [
+const LEVELS = [
   {
-    level: 1,
+    id: 1,
     title: 'THE LOST FOREST',
-    description: 'Find your way through the mysterious forest.',
-    question: 'Choose the correct sentence:',
-    options: [
-      'She go to school every day.',
-      'She goes to school every day.',
-      'She going to school every day.',
-      'She gone to school every day.'
-    ],
-    answer: 1,
-    explanation: 'We use goes with he, she and it in the present simple.'
+    subtitle: 'Explore the mysterious forest',
+    icon: '🌲',
+    challenges: [
+      {
+        question: 'Choose the correct sentence:',
+        options: [
+          'She go to school every day.',
+          'She goes to school every day.',
+          'She going to school every day.',
+          'She gone to school every day.'
+        ],
+        answer: 1,
+        explanation: 'We use goes with he, she and it in the present simple.'
+      },
+      {
+        question: 'What is the opposite of ancient?',
+        options: ['Old', 'Modern', 'Historic', 'Traditional'],
+        answer: 1,
+        explanation: 'Modern is the opposite of ancient.'
+      }
+    ]
   },
   {
-    level: 1,
-    title: 'THE LOST FOREST',
-    description: 'Complete the first forest challenge.',
-    question: 'What is the opposite of ancient?',
-    options: ['Old', 'Modern', 'Historic', 'Traditional'],
-    answer: 1,
-    explanation: 'Modern is the opposite of ancient.'
-  },
-  {
-    level: 2,
+    id: 2,
     title: 'THE RIVER OF SECRETS',
-    description: 'Cross the dangerous river using your English skills.',
-    question: 'Choose the correct past form of "teach".',
-    options: ['Teached', 'Taught', 'Teaching', 'Teaches'],
-    answer: 1,
-    explanation: 'The past form of teach is taught.'
+    subtitle: 'Cross the dangerous river',
+    icon: '🌊',
+    challenges: [
+      {
+        question: 'Choose the correct past form of "teach".',
+        options: ['Teached', 'Taught', 'Teaching', 'Teaches'],
+        answer: 1,
+        explanation: 'The past form of teach is taught.'
+      },
+      {
+        question: 'Which word is an adjective?',
+        options: ['Beautiful', 'Quickly', 'Happiness', 'Run'],
+        answer: 0,
+        explanation: 'Beautiful describes a noun.'
+      }
+    ]
   },
   {
-    level: 2,
-    title: 'THE RIVER OF SECRETS',
-    description: 'Solve the river riddle.',
-    question: 'Which word is an adjective?',
-    options: ['Beautiful', 'Quickly', 'Happiness', 'Run'],
-    answer: 0,
-    explanation: 'Beautiful describes a noun, so it is an adjective.'
-  },
-  {
-    level: 3,
+    id: 3,
     title: 'THE ANCIENT TEMPLE',
-    description: 'Unlock the secrets of the ancient temple.',
-    question: 'If I had more time, I ___ travel.',
-    options: ['will', 'would', 'am', 'was'],
-    answer: 1,
-    explanation: 'The second conditional uses would + base verb.'
+    subtitle: 'Unlock the secrets of the temple',
+    icon: '🏛️',
+    challenges: [
+      {
+        question: 'If I had more time, I ___ travel.',
+        options: ['will', 'would', 'am', 'was'],
+        answer: 1,
+        explanation: 'The second conditional uses would + base verb.'
+      },
+      {
+        question: 'What does "generous" mean?',
+        options: [
+          'Always angry',
+          'Willing to give and share',
+          'Very lazy',
+          'Afraid of everything'
+        ],
+        answer: 1,
+        explanation: 'A generous person likes giving and sharing.'
+      }
+    ]
   },
   {
-    level: 3,
-    title: 'THE ANCIENT TEMPLE',
-    description: 'Prove your knowledge to enter the temple.',
-    question: 'What does "generous" mean?',
-    options: [
-      'Always angry',
-      'Willing to give and share',
-      'Very lazy',
-      'Afraid of everything'
-    ],
-    answer: 1,
-    explanation: 'A generous person likes giving and sharing.'
-  },
-  {
-    level: 4,
+    id: 4,
     title: 'THE FINAL SUMMIT',
-    description: 'Only the strongest teams can reach the summit.',
-    question: 'Choose the correct passive sentence:',
-    options: [
-      'The book wrote by Ali.',
-      'The book was written by Ali.',
-      'The book is write by Ali.',
-      'The book writing by Ali.'
-    ],
-    answer: 1,
-    explanation: 'The passive form here is was + past participle.'
-  },
-  {
-    level: 4,
-    title: 'THE FINAL SUMMIT',
-    description: 'The final challenge awaits!',
-    question: 'Which expression means "to give up"?',
-    options: [
-      'Carry on',
-      'Look after',
-      'Give in',
-      'Find out'
-    ],
-    answer: 2,
-    explanation: 'Give in can mean to surrender or stop resisting.'
+    subtitle: 'Reach the highest point',
+    icon: '⛰️',
+    challenges: [
+      {
+        question: 'Choose the correct passive sentence:',
+        options: [
+          'The book wrote by Ali.',
+          'The book was written by Ali.',
+          'The book is write by Ali.',
+          'The book writing by Ali.'
+        ],
+        answer: 1,
+        explanation: 'The passive form here is was + past participle.'
+      },
+      {
+        question: 'Which expression means "to give up"?',
+        options: [
+          'Carry on',
+          'Look after',
+          'Give in',
+          'Find out'
+        ],
+        answer: 2,
+        explanation: 'Give in can mean to surrender or stop resisting.'
+      }
+    ]
   }
 ];
 
@@ -133,8 +141,31 @@ const INITIAL_SCORES = {
   lion: 0
 };
 
+function getChallengeIndex(levelId, questionIndex = 0) {
+  return (levelId - 1) * 2 + questionIndex;
+}
+
+function getLevelFromIndex(index) {
+  return Math.min(4, Math.floor(index / 2) + 1);
+}
+
+function getChallenge(index) {
+  const levelId = getLevelFromIndex(index);
+  const level = LEVELS[levelId - 1];
+  const questionIndex = index % 2;
+
+  return {
+    ...level.challenges[questionIndex],
+    level: level.id,
+    title: level.title,
+    description: level.subtitle
+  };
+}
+
 export default function App() {
   const [screen, setScreen] = useState('home');
+  const [islandView, setIslandView] = useState('map');
+
   const [name, setName] = useState('');
   const [roomCode, setRoomCode] = useState('');
   const [players, setPlayers] = useState([]);
@@ -144,11 +175,13 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
 
-  const currentChallenge =
-    CHALLENGES[roomData?.currentChallengeIndex || 0];
+  const currentIndex = roomData?.currentChallengeIndex ?? 0;
+  const currentChallenge = getChallenge(currentIndex);
 
   const scores = roomData?.scores || INITIAL_SCORES;
   const eliminatedTeams = roomData?.eliminatedTeams || [];
+
+  const myTeamData = TEAMS.find(team => team.id === myTeam);
 
   const activeTeams = TEAMS.filter(
     team => !eliminatedTeams.includes(team.id)
@@ -213,6 +246,7 @@ export default function App() {
       setRoomCode('PREVIEW');
       setMyTeam('wolf');
       setPlayers([]);
+      setIslandView('map');
 
       setRoomData({
         status: 'started',
@@ -395,6 +429,8 @@ export default function App() {
         startedAt: serverTimestamp()
       });
 
+      setIslandView('map');
+
     } catch (error) {
       alert('Could not start game: ' + error.message);
     } finally {
@@ -415,9 +451,7 @@ export default function App() {
 
     try {
       setBusy(true);
-
       await updateDoc(doc(db, 'rooms', roomCode), fields);
-
     } catch (error) {
       alert('Game update failed: ' + error.message);
     } finally {
@@ -425,51 +459,61 @@ export default function App() {
     }
   }
 
-  async function revealAnswer() {
+  async function chooseLevel(levelId) {
+    if (roomData?.status !== 'started') return;
+
+    if (role !== 'teacher') {
+      alert('Ask your teacher to select this level.');
+      return;
+    }
+
+    const firstChallenge = getChallengeIndex(levelId);
+
     await updateGame({
-      answerRevealed: true
+      currentChallengeIndex: firstChallenge,
+      answerRevealed: false
     });
+
+    setIslandView('challenge');
+  }
+
+  async function revealAnswer() {
+    await updateGame({ answerRevealed: true });
   }
 
   async function awardPoint(teamId) {
     if (eliminatedTeams.includes(teamId)) return;
 
-    const updatedScores = {
-      ...scores,
-      [teamId]: (scores[teamId] || 0) + 1
-    };
-
     await updateGame({
-      scores: updatedScores
+      scores: {
+        ...scores,
+        [teamId]: (scores[teamId] || 0) + 1
+      }
     });
   }
 
   async function removePoint(teamId) {
-    const updatedScores = {
-      ...scores,
-      [teamId]: Math.max(0, (scores[teamId] || 0) - 1)
-    };
-
     await updateGame({
-      scores: updatedScores
+      scores: {
+        ...scores,
+        [teamId]: Math.max(0, (scores[teamId] || 0) - 1)
+      }
     });
   }
 
   async function nextChallenge() {
-    const nextIndex = (roomData?.currentChallengeIndex || 0) + 1;
+    const levelId = getLevelFromIndex(currentIndex);
+    const nextInLevel = currentIndex + 1;
 
-    if (nextIndex >= CHALLENGES.length) {
+    if (nextInLevel < getChallengeIndex(levelId + 1)) {
       await updateGame({
-        status: 'finished',
-        finishedAt: serverTimestamp()
+        currentChallengeIndex: nextInLevel,
+        answerRevealed: false
       });
       return;
     }
 
-    await updateGame({
-      currentChallengeIndex: nextIndex,
-      answerRevealed: false
-    });
+    setIslandView('map');
   }
 
   async function eliminateTeam(teamId) {
@@ -486,9 +530,7 @@ export default function App() {
       return;
     }
 
-    await updateGame({
-      eliminatedTeams: updated
-    });
+    await updateGame({ eliminatedTeams: updated });
   }
 
   async function finishGame() {
@@ -505,6 +547,7 @@ export default function App() {
     setRoomData(null);
     setRoomCode('');
     setMyTeam('');
+    setIslandView('map');
     setScreen('home');
   }
 
@@ -528,9 +571,7 @@ export default function App() {
           setScreen('island');
         }
       },
-      error => {
-        alert('Could not load game: ' + error.message);
-      }
+      error => alert('Could not load game: ' + error.message)
     );
 
     const unsubscribePlayers = onSnapshot(
@@ -545,9 +586,7 @@ export default function App() {
 
         if (me) setMyTeam(me.teamId);
       },
-      error => {
-        alert('Could not load players: ' + error.message);
-      }
+      error => alert('Could not load players: ' + error.message)
     );
 
     return () => {
@@ -565,10 +604,7 @@ export default function App() {
             <span>✥</span>
           </div>
 
-          <p className="brand-kicker">
-            THE ULTIMATE ADVENTURE
-          </p>
-
+          <p className="brand-kicker">THE ULTIMATE ADVENTURE</p>
           <h1 className="brand-title">LINGO</h1>
           <h2 className="brand-subtitle">SURVIVOR</h2>
 
@@ -587,36 +623,21 @@ export default function App() {
           <section className="menu">
             <p className="menu-intro">CHOOSE YOUR DESTINY</p>
 
-            <button
-              className="wood-button"
-              onClick={teacherLogin}
-              disabled={busy}
-            >
+            <button className="wood-button" onClick={teacherLogin} disabled={busy}>
               <span className="plank-symbol">✦</span>
-              <span>
-                {busy ? 'PLEASE WAIT...' : 'TEACHER • CREATE GAME'}
-              </span>
+              <span>{busy ? 'PLEASE WAIT...' : 'TEACHER • CREATE GAME'}</span>
               <span className="plank-arrow">›</span>
             </button>
 
-            <button
-              className="wood-button"
-              onClick={() => setScreen('join')}
-            >
+            <button className="wood-button" onClick={() => setScreen('join')}>
               <span className="plank-symbol">✧</span>
               <span>JOIN THE ADVENTURE</span>
               <span className="plank-arrow">›</span>
             </button>
 
-            <button
-              className="wood-button"
-              onClick={teacherPreview}
-              disabled={busy}
-            >
+            <button className="wood-button" onClick={teacherPreview} disabled={busy}>
               <span className="plank-symbol">✦</span>
-              <span>
-                {busy ? 'PLEASE WAIT...' : 'TEACHER PREVIEW'}
-              </span>
+              <span>{busy ? 'PLEASE WAIT...' : 'TEACHER PREVIEW'}</span>
               <span className="plank-arrow">›</span>
             </button>
           </section>
@@ -633,20 +654,13 @@ export default function App() {
               onChange={e => setName(e.target.value)}
             />
 
-            <button
-              className="wood-button"
-              onClick={createGame}
-              disabled={busy}
-            >
+            <button className="wood-button" onClick={createGame} disabled={busy}>
               <span className="plank-symbol">✦</span>
               <span>{busy ? 'CREATING...' : 'CREATE ROOM'}</span>
               <span className="plank-arrow">›</span>
             </button>
 
-            <button
-              className="wood-button back-button"
-              onClick={() => setScreen('home')}
-            >
+            <button className="wood-button back-button" onClick={() => setScreen('home')}>
               <span className="plank-symbol">‹</span>
               <span>GO BACK</span>
               <span className="plank-arrow">‹</span>
@@ -671,20 +685,13 @@ export default function App() {
               onChange={e => setRoomCode(e.target.value.toUpperCase())}
             />
 
-            <button
-              className="wood-button"
-              onClick={joinGame}
-              disabled={busy}
-            >
+            <button className="wood-button" onClick={joinGame} disabled={busy}>
               <span className="plank-symbol">✦</span>
               <span>{busy ? 'JOINING...' : 'ENTER THE ISLAND'}</span>
               <span className="plank-arrow">›</span>
             </button>
 
-            <button
-              className="wood-button back-button"
-              onClick={() => setScreen('home')}
-            >
+            <button className="wood-button back-button" onClick={() => setScreen('home')}>
               <span className="plank-symbol">‹</span>
               <span>GO BACK</span>
               <span className="plank-arrow">‹</span>
@@ -700,9 +707,7 @@ export default function App() {
             <p className="muted">YOUR ROOM CODE</p>
             <div className="code">{roomCode}</div>
 
-            <h3 className="players-title">
-              SURVIVORS ({players.length}/20)
-            </h3>
+            <h3 className="players-title">SURVIVORS ({players.length}/20)</h3>
 
             <p className="muted">
               {players.length < 20
@@ -711,42 +716,29 @@ export default function App() {
             </p>
 
             {TEAMS.map(team => {
-              const members = players.filter(
-                player => player.teamId === team.id
-              );
+              const members = players.filter(player => player.teamId === team.id);
 
               return (
                 <div className="team-card" key={team.id}>
-                  <h3>
-                    {team.symbol} {team.name} ({members.length}/5)
-                  </h3>
-
+                  <h3>{team.symbol} {team.name} ({members.length}/5)</h3>
                   {members.map(player => (
-                    <div className="player" key={player.uid}>
-                      ✦ {player.name}
-                    </div>
+                    <div className="player" key={player.uid}>✦ {player.name}</div>
                   ))}
                 </div>
               );
             })}
 
             {role === 'teacher' && (
-              <button
-                className="wood-button"
-                onClick={startGame}
-                disabled={busy || players.length !== 20}
-              >
+              <button className="wood-button" onClick={startGame} disabled={busy || players.length !== 20}>
                 <span className="plank-symbol">✦</span>
-                <span>
-                  {busy ? 'STARTING...' : 'START GAME'}
-                </span>
+                <span>{busy ? 'STARTING...' : 'START GAME'}</span>
                 <span className="plank-arrow">›</span>
               </button>
             )}
 
             {role === 'player' && (
               <p className="muted">
-                Your team: {TEAMS.find(t => t.id === myTeam)?.name || 'Waiting...'}
+                Your team: {myTeamData?.symbol} {myTeamData?.name || 'Waiting...'}
                 <br />
                 Waiting for the teacher to start the game...
               </p>
@@ -758,9 +750,7 @@ export default function App() {
           <section className="menu island-menu">
 
             {previewMode && (
-              <p className="muted">
-                ✨ TEACHER PREVIEW MODE — TEST GAME ONLY
-              </p>
+              <p className="muted">✨ TEACHER PREVIEW MODE — TEST GAME ONLY</p>
             )}
 
             <p className="menu-intro">
@@ -770,24 +760,61 @@ export default function App() {
             </p>
 
             <h2 className="screen-title">
-              {roomData.status === 'finished'
-                ? 'THE SURVIVORS'
-                : 'WELCOME TO THE ISLAND'}
+              {roomData.status === 'finished' ? 'THE SURVIVORS' : 'WELCOME TO THE ISLAND'}
             </h2>
 
-            <p className="muted">
-              Room: {roomCode}
-            </p>
+            <p className="muted">Room: {roomCode}</p>
 
-            {roomData.status !== 'finished' && currentChallenge && (
+            <div className="team-card">
+              <h3>
+                {myTeamData?.symbol || '🌴'} YOUR TRIBE
+              </h3>
+              <p>{myTeamData?.name || 'Teacher Explorer'}</p>
+              <p>
+                {myTeamData
+                  ? `${scores[myTeamData.id] || 0} POINTS`
+                  : 'EXPLORING THE ISLAND'}
+              </p>
+            </div>
+
+            {roomData.status === 'started' && islandView === 'map' && (
+              <>
+                <h2 className="screen-title">CHOOSE YOUR DESTINATION</h2>
+                <p className="muted">Choose any level to explore.</p>
+
+                <div className="island-levels">
+                  {LEVELS.map(level => (
+                    <button
+                      key={level.id}
+                      className="wood-button level-button"
+                      onClick={() => chooseLevel(level.id)}
+                      disabled={busy || role !== 'teacher'}
+                    >
+                      <span className="plank-symbol">{level.icon}</span>
+                      <span>
+                        LEVEL {level.id} • {level.title}
+                        <small>{level.subtitle}</small>
+                      </span>
+                      <span className="plank-arrow">›</span>
+                    </button>
+                  ))}
+                </div>
+
+                {role === 'player' && (
+                  <p className="muted">
+                    Your teacher chooses the level for everyone.
+                  </p>
+                )}
+              </>
+            )}
+
+            {roomData.status === 'started' && islandView === 'challenge' && (
               <>
                 <div className="team-card">
                   <p className="menu-intro">
                     LEVEL {currentChallenge.level} OF 4
                   </p>
-
                   <h2>{currentChallenge.title}</h2>
-
                   <p>{currentChallenge.description}</p>
                 </div>
 
@@ -804,16 +831,100 @@ export default function App() {
                   {roomData.answerRevealed && (
                     <div className="player">
                       <strong>
-                        Correct answer: {
-                          String.fromCharCode(65 + currentChallenge.answer)
-                        }
+                        Correct answer: {String.fromCharCode(65 + currentChallenge.answer)}
                       </strong>
                       <p>{currentChallenge.explanation}</p>
                     </div>
                   )}
                 </div>
+
+                {role === 'teacher' && (
+                  <>
+                    <div className="team-card">
+                      <h3>🎮 TEACHER CONTROL PANEL</h3>
+
+                      <button
+                        className="wood-button"
+                        onClick={revealAnswer}
+                        disabled={busy || roomData.answerRevealed}
+                      >
+                        REVEAL ANSWER
+                      </button>
+
+                      <button
+                        className="wood-button"
+                        onClick={nextChallenge}
+                        disabled={busy}
+                      >
+                        NEXT CHALLENGE
+                      </button>
+
+                      <button
+                        className="wood-button back-button"
+                        onClick={() => setIslandView('map')}
+                      >
+                        BACK TO ISLAND MAP
+                      </button>
+                    </div>
+
+                    <div className="team-card">
+                      <h3>AWARD POINTS</h3>
+
+                      {TEAMS.map(team => (
+                        <div key={team.id}>
+                          <p className="player">
+                            {team.symbol} {team.name}: {scores[team.id] || 0}
+                          </p>
+
+                          <button
+                            className="wood-button"
+                            onClick={() => awardPoint(team.id)}
+                            disabled={busy || eliminatedTeams.includes(team.id)}
+                          >
+                            +1 POINT
+                          </button>
+
+                          <button
+                            className="wood-button back-button"
+                            onClick={() => removePoint(team.id)}
+                            disabled={busy || (scores[team.id] || 0) === 0}
+                          >
+                            -1 POINT
+                          </button>
+
+                          <button
+                            className="wood-button back-button"
+                            onClick={() => eliminateTeam(team.id)}
+                            disabled={busy || eliminatedTeams.includes(team.id)}
+                          >
+                            ELIMINATE TEAM
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {role === 'player' && (
+                  <button
+                    className="wood-button back-button"
+                    onClick={() => setIslandView('map')}
+                  >
+                    BACK TO ISLAND MAP
+                  </button>
+                )}
               </>
             )}
+
+            <div className="team-card">
+              <h3>🏆 TEAM LEADERBOARD</h3>
+              {TEAMS.map(team => (
+                <div className="player" key={team.id}>
+                  {team.symbol} {team.name} — {scores[team.id] || 0} points
+                  {eliminatedTeams.includes(team.id) && ' — ELIMINATED'}
+                </div>
+              ))}
+            </div>
 
             {roomData.status === 'finished' && (
               <div className="team-card">
@@ -826,147 +937,32 @@ export default function App() {
               </div>
             )}
 
-            <div className="team-card">
-              <h3>🏆 TEAM LEADERBOARD</h3>
-
-              {TEAMS.map(team => (
-                <div className="player" key={team.id}>
-                  {team.symbol} {team.name}
-                  {' — '}
-                  {scores[team.id] || 0} points
-                  {eliminatedTeams.includes(team.id) && ' — ELIMINATED'}
-                </div>
-              ))}
-            </div>
-
-            {role === 'player' && (
-              <div className="team-card">
-                <h3>
-                  YOUR TEAM: {
-                    TEAMS.find(team => team.id === myTeam)?.name || 'SURVIVOR'
-                  }
-                </h3>
-                <p className="muted">
-                  Listen to your teacher and work with your team!
-                </p>
-              </div>
+            {role === 'teacher' && roomData.status === 'started' && (
+              <button className="wood-button back-button" onClick={finishGame}>
+                FINISH GAME
+              </button>
             )}
 
-            {role === 'teacher' && roomData.status !== 'finished' && (
-              <div className="team-card">
-                <h3>🎮 TEACHER CONTROL PANEL</h3>
-
-                <p className="muted">
-                  Reveal the answer, award points and control the adventure.
-                </p>
-
-                <button
-                  className="wood-button"
-                  onClick={revealAnswer}
-                  disabled={busy || roomData.answerRevealed}
-                >
-                  <span className="plank-symbol">✦</span>
-                  <span>REVEAL ANSWER</span>
-                  <span className="plank-arrow">›</span>
-                </button>
-
-                <h3>AWARD POINTS</h3>
-
-                {TEAMS.map(team => (
-                  <div key={team.id}>
-                    <p className="player">
-                      {team.symbol} {team.name}: {scores[team.id] || 0}
-                    </p>
-
-                    <button
-                      className="wood-button"
-                      onClick={() => awardPoint(team.id)}
-                      disabled={busy || eliminatedTeams.includes(team.id)}
-                    >
-                      +1 POINT
-                    </button>
-
-                    <button
-                      className="wood-button back-button"
-                      onClick={() => removePoint(team.id)}
-                      disabled={busy || (scores[team.id] || 0) === 0}
-                    >
-                      -1 POINT
-                    </button>
-
-                    <button
-                      className="wood-button back-button"
-                      onClick={() => eliminateTeam(team.id)}
-                      disabled={busy || eliminatedTeams.includes(team.id)}
-                    >
-                      ELIMINATE TEAM
-                    </button>
-                  </div>
-                ))}
-
-                <button
-                  className="wood-button"
-                  onClick={nextChallenge}
-                  disabled={busy}
-                >
-                  <span className="plank-symbol">✦</span>
-                  <span>NEXT CHALLENGE ›</span>
-                  <span className="plank-arrow">›</span>
-                </button>
-
-                <button
-                  className="wood-button back-button"
-                  onClick={finishGame}
-                  disabled={busy}
-                >
-                  FINISH GAME
-                </button>
-              </div>
-            )}
-
-            {roomData.status === 'finished' && role === 'teacher' && (
-              <div className="team-card">
-                <h3>GAME FINISHED</h3>
-
-                {previewMode && (
-                  <button
-                    className="wood-button"
-                    onClick={exitPreview}
-                  >
-                    EXIT PREVIEW
-                  </button>
-                )}
-
-                {!previewMode && (
-                  <button
-                    className="wood-button"
-                    onClick={() => setScreen('home')}
-                  >
-                    BACK TO HOME
-                  </button>
-                )}
-              </div>
-            )}
-
-            {previewMode && roomData.status !== 'finished' && (
-              <button
-                className="wood-button back-button"
-                onClick={exitPreview}
-              >
+            {previewMode && (
+              <button className="wood-button back-button" onClick={exitPreview}>
                 EXIT PREVIEW
               </button>
             )}
 
+            {!previewMode && roomData.status === 'finished' && role === 'teacher' && (
+              <button className="wood-button" onClick={() => setScreen('home')}>
+                BACK TO HOME
+              </button>
+            )}
           </section>
         )}
 
-        <footer className="game-footer">
-          ✧ LINGO CLUB ✧
-        </footer>
+        <footer className="game-footer">✧ LINGO CLUB ✧</footer>
       </div>
     </main>
   );
 }
+
 
 
 
