@@ -26,7 +26,7 @@ input {
   font: inherit;
 }
 
-/* CINEMATIC ISLAND BACKGROUND */
+/* CINEMATIC BACKGROUND */
 
 .game {
   position: relative;
@@ -39,6 +39,7 @@ input {
   align-items: center;
   overflow: hidden;
 
+  /* OLD IMAGE: HOME SCREEN */
   background:
     linear-gradient(
       180deg,
@@ -46,11 +47,24 @@ input {
       rgba(0, 0, 0, .08) 45%,
       rgba(0, 0, 0, .42)
     ),
-    url('/file_000000006cb881f491b45994aae90399.png')
+    url('../file_000000006104821097426972a8edb987.png')
     center center / cover no-repeat;
 
   background-color: #071b14;
   background-attachment: fixed;
+}
+
+/* NEW IMAGE: ISLAND SCREEN */
+
+.game.island-mode {
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, .10),
+      rgba(0, 0, 0, .08) 45%,
+      rgba(0, 0, 0, .42)
+    ),
+    url('/file_000000006cb881f491b45994aae90399.png');
 }
 
 /* CINEMATIC LIGHT */
@@ -103,12 +117,8 @@ input {
 }
 
 @keyframes islandLight {
-  from {
-    opacity: .65;
-  }
-  to {
-    opacity: 1;
-  }
+  from { opacity: .65; }
+  to { opacity: 1; }
 }
 
 @keyframes mistDrift {
@@ -149,10 +159,8 @@ input {
   display: flex;
   justify-content: center;
   align-items: center;
-
   border: 1px solid rgba(239, 202, 123, .8);
   border-radius: 50%;
-
   color: #f5d58f;
   font-size: 39px;
 
@@ -212,9 +220,10 @@ input {
 
   -webkit-text-stroke: 1px rgba(255, 230, 170, .45);
 
-  filter: drop-shadow(0 4px 1px #3b210d)
-          drop-shadow(0 8px 12px rgba(0, 0, 0, .9))
-          drop-shadow(0 0 20px rgba(238, 185, 87, .35));
+  filter:
+    drop-shadow(0 4px 1px #3b210d)
+    drop-shadow(0 8px 12px rgba(0, 0, 0, .9))
+    drop-shadow(0 0 20px rgba(238, 185, 87, .35));
 }
 
 .brand-subtitle {
@@ -224,7 +233,6 @@ input {
   letter-spacing: 13px;
   padding-left: 13px;
   margin-top: 8px;
-
   color: #f3d99e;
 
   text-shadow:
@@ -258,18 +266,12 @@ input {
   color: #fff0d1;
   font-size: 12px;
   letter-spacing: 2px;
-  text-shadow:
-    0 2px 8px #000,
-    0 0 15px #000;
+  text-shadow: 0 2px 8px #000, 0 0 15px #000;
 }
 
 @keyframes brandFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-9px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
 
 /* ADVENTURE MENU */
@@ -300,34 +302,30 @@ input {
   text-shadow: 0 2px 8px #000;
 }
 
-/* THIN ANCIENT WOODEN SIGNS */
+/* WOODEN BUTTONS */
 
 .wood-button {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-
   width: 100%;
   min-height: 55px;
   padding: 12px 19px;
   margin: 13px auto;
-
   border: 1px solid #e4c27e;
   border-radius: 3px;
 
-  background:
-    linear-gradient(
-      90deg,
-      rgba(42, 23, 11, .97),
-      rgba(111, 68, 29, .96) 35%,
-      rgba(75, 43, 20, .98) 70%,
-      rgba(36, 21, 12, .98)
-    );
+  background: linear-gradient(
+    90deg,
+    rgba(42, 23, 11, .97),
+    rgba(111, 68, 29, .96) 35%,
+    rgba(75, 43, 20, .98) 70%,
+    rgba(36, 21, 12, .98)
+  );
 
   color: #ffe8b6;
   font-size: 12px;
@@ -435,16 +433,13 @@ input {
   min-height: 49px;
   padding: 13px 16px;
   margin: 12px 0;
-
   background: rgba(8, 19, 13, .82);
   border: 1px solid rgba(224, 190, 119, .75);
   border-radius: 3px;
-
   color: #fff0d2;
   font-family: Georgia, serif;
   font-size: 15px;
   outline: none;
-
   box-shadow: 0 4px 15px rgba(0, 0, 0, .4);
 }
 
@@ -466,10 +461,8 @@ input {
   font-size: 35px;
   font-weight: 900;
   letter-spacing: 9px;
-
   border-top: 1px solid #d6b36d;
   border-bottom: 1px solid #d6b36d;
-
   background: rgba(10, 20, 13, .65);
   text-shadow: 0 0 15px rgba(255, 211, 129, .5);
 }
@@ -484,10 +477,8 @@ input {
 .player {
   padding: 12px 15px;
   margin: 8px 0;
-
   text-align: left;
   color: #fff0d0;
-
   background: rgba(42, 28, 15, .85);
   border-left: 3px solid #d8b36e;
   box-shadow: 0 3px 10px #0006;
@@ -569,7 +560,7 @@ input {
   }
 }
 
-/* REDUCE MOTION WHEN REQUESTED BY DEVICE */
+/* REDUCE MOTION */
 
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -580,6 +571,7 @@ input {
     transition-duration: .01ms !important;
   }
 }
+
 
 
 
