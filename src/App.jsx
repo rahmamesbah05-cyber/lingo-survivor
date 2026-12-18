@@ -180,6 +180,7 @@ export default function App() {
 
   const scores = roomData?.scores || INITIAL_SCORES;
   const eliminatedTeams = roomData?.eliminatedTeams || [];
+  const unlockedLevel = roomData?.unlockedLevel || 1;
 
   const myTeamData = TEAMS.find(team => team.id === myTeam);
 
@@ -251,6 +252,7 @@ export default function App() {
       setRoomData({
         status: 'started',
         currentChallengeIndex: 0,
+        unlockedLevel: 1,
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false
@@ -302,6 +304,7 @@ export default function App() {
           lion: 0
         },
         currentChallengeIndex: 0,
+        unlockedLevel: 1,
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
@@ -423,6 +426,7 @@ export default function App() {
       await updateDoc(doc(db, 'rooms', roomCode), {
         status: 'started',
         currentChallengeIndex: 0,
+        unlockedLevel: 1,
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
@@ -462,8 +466,8 @@ export default function App() {
   async function chooseLevel(levelId) {
     if (roomData?.status !== 'started') return;
 
-    if (role !== 'teacher') {
-      alert('Ask your teacher to select this level.');
+    if (levelId > unlockedLevel) {
+      alert('This level is locked! Complete the previous level first.');
       return;
     }
 
@@ -511,6 +515,13 @@ export default function App() {
         answerRevealed: false
       });
       return;
+    }
+
+    if (levelId < 4) {
+      await updateGame({
+        unlockedLevel: Math.max(unlockedLevel, levelId + 1),
+        answerRevealed: false
+      });
     }
 
     setIslandView('map');
@@ -596,28 +607,30 @@ export default function App() {
   }, [screen, roomCode, previewMode]);
 
   return (
-    <main className="game">
+    <main className={`game ${screen === 'island' ? 'island-mode' : 'home-mode'}`}>
       <div className="adventure-scene">
 
-        <header className="brand">
-          <div className="brand-emblem">
-            <span>✥</span>
-          </div>
+        {screen !== 'island' && (
+          <header className="brand">
+            <div className="brand-emblem">
+              <span>✥</span>
+            </div>
 
-          <p className="brand-kicker">THE ULTIMATE ADVENTURE</p>
-          <h1 className="brand-title">LINGO</h1>
-          <h2 className="brand-subtitle">SURVIVOR</h2>
+            <p className="brand-kicker">THE ULTIMATE ADVENTURE</p>
+            <h1 className="brand-title">LINGO</h1>
+            <h2 className="brand-subtitle">SURVIVOR</h2>
 
-          <div className="title-ornament">
-            <span>✧</span>
-            <span className="ornament-line"></span>
-            <span>✧</span>
-          </div>
+            <div className="title-ornament">
+              <span>✧</span>
+              <span className="ornament-line"></span>
+              <span>✧</span>
+            </div>
 
-          <p className="tagline">
-            Think Fast. Speak Smart. Survive Together.
-          </p>
-        </header>
+            <p className="tagline">
+              Think Fast. Speak Smart. Survive Together.
+            </p>
+          </header>
+        )}
 
         {screen === 'home' && (
           <section className="menu">
@@ -780,29 +793,43 @@ export default function App() {
             {roomData.status === 'started' && islandView === 'map' && (
               <>
                 <h2 className="screen-title">CHOOSE YOUR DESTINATION</h2>
-                <p className="muted">Choose any level to explore.</p>
+                <p className="muted">
+                  Complete each level to unlock the next destination.
+                </p>
 
                 <div className="island-levels">
-                  {LEVELS.map(level => (
-                    <button
-                      key={level.id}
-                      className="wood-button level-button"
-                      onClick={() => chooseLevel(level.id)}
-                      disabled={busy || role !== 'teacher'}
-                    >
-                      <span className="plank-symbol">{level.icon}</span>
-                      <span>
-                        LEVEL {level.id} • {level.title}
-                        <small>{level.subtitle}</small>
-                      </span>
-                      <span className="plank-arrow">›</span>
-                    </button>
-                  ))}
+                  {LEVELS.map(level => {
+                    const isUnlocked = level.id <= unlockedLevel;
+
+                    return (
+                      <button
+                        key={level.id}
+                        className={`wood-button level-button ${isUnlocked ? 'unlocked' : 'locked'}`}
+                        onClick={() => chooseLevel(level.id)}
+                        disabled={busy || !isUnlocked}
+                      >
+                        <span className="plank-symbol">
+                          {isUnlocked ? level.icon : '🔒'}
+                        </span>
+
+                        <span>
+                          LEVEL {level.id} • {level.title}
+                          <small>
+                            {isUnlocked ? level.subtitle : 'Complete the previous level to unlock'}
+                          </small>
+                        </span>
+
+                        <span className="plank-arrow">
+                          {isUnlocked ? '›' : '×'}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 {role === 'player' && (
                   <p className="muted">
-                    Your teacher chooses the level for everyone.
+                    Choose an unlocked destination with your team.
                   </p>
                 )}
               </>
@@ -957,11 +984,14 @@ export default function App() {
           </section>
         )}
 
-        <footer className="game-footer">✧ LINGO CLUB ✧</footer>
+        {screen !== 'island' && (
+          <footer className="game-footer">✧ LINGO CLUB ✧</footer>
+        )}
       </div>
     </main>
   );
 }
+
 
 
 
