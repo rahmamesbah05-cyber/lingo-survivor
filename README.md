@@ -9,3 +9,4 @@
 6. Your public URL is shown in Netlify. Teacher: open it, click **Create Room**, show the QR code/room code. Players scan it and enter a nickname.
 
 Notes: the teacher is whoever created the room, tied to that browser's anonymous Firebase login (enforced by the Firestore rules). Use the same browser/device to keep control of the room.
+
