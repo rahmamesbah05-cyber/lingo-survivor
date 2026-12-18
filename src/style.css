@@ -40,15 +40,16 @@ input {
   overflow: hidden;
 
   /* OLD IMAGE: HOME SCREEN */
-  background:
+ .game.island-mode {
+  background-image:
     linear-gradient(
       180deg,
       rgba(0, 0, 0, .10),
       rgba(0, 0, 0, .08) 45%,
       rgba(0, 0, 0, .42)
     ),
-    url('../file_000000006104821097426972a8edb987.png')
-    center center / cover no-repeat;
+    url('/dark-island.png');
+}
 
   background-color: #071b14;
   background-attachment: fixed;
