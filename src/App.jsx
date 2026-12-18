@@ -33,7 +33,7 @@ const LEVELS = [
   {
     id: 2,
     title: 'THE MUTINY',
-    subtitle: 'Survive the crew's rebellion',
+   subtitle: "Survive the crew's rebellion",
     icon: '⚔️',
     challenges: [
       {
