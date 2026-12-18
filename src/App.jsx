@@ -1,172 +1,220 @@
-import React, { useState, useEffect } from 'react';
-import {
-  auth,
-  db,
-  googleProvider,
-  signInWithPopup,
-  signInAnonymously
-} from './firebase';
+.game {
+          min-height: 100vh;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          padding: 24px;
+          background:
+            radial-gradient(circle at top, #173c2d, #071712 65%);
+        }
 
-import { signOut } from 'firebase/auth';
+        .panel {
+          width: 100%;
+          max-width: 460px;
+          padding: 35px 25px;
+          text-align: center;
+          background: rgba(13, 35, 27, 0.95);
+          border: 1px solid #b99b55;
+          border-radius: 18px;
+          box-shadow: 0 15px 50px #0008;
+        }
 
-import {
-  doc,
-  getDoc,
-  setDoc,
-  collection,
-  onSnapshot,
-  serverTimestamp
-} from 'firebase/firestore';
+        h1 {
+          color: #d7bd78;
+          font-size: 34px;
+          letter-spacing: 3px;
+          margin-bottom: 8px;
+        }
 
-const TEACHER_EMAIL = 'rahmamesbah05@gmail.com';
+        h2 {
+          color: #d7bd78;
+          margin-bottom: 25px;
+        }
 
-export default function App() {
-  const [screen, setScreen] = useState('home');
-  const [name, setName] = useState('');
-  const [roomCode, setRoomCode] = useState('');
-  const [players, setPlayers] = useState([]);
-  const [role, setRole] = useState('');
-  const [busy, setBusy] = useState(false);
+        h3 {
+          color: #d7bd78;
+        }
 
-  async function teacherLogin() {
-    try {
-      setBusy(true);
-      const result = await signInWithPopup(auth, googleProvider);
+        .tagline {
+          color: #c4c9b9;
+          margin-bottom: 30px;
+        }
 
-      if (result.user.email !== TEACHER_EMAIL) {
-        await signOut(auth);
-        alert('This Google account is not authorized as teacher.');
-        return;
-      }
+        input {
+          display: block;
+          width: 100%;
+          padding: 15px;
+          margin: 12px 0;
+          border: 1px solid #607766;
+          border-radius: 9px;
+          background: #10271e;
+          color: white;
+          font-size: 16px;
+          outline: none;
+        }
 
-      setRole('teacher');
-      setScreen('create');
-    } catch (error) {
-      alert(error.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+        input:focus {
+          border-color: #d7bd78;
+        }
 
-  async function createGame() {
-    if (!name.trim()) return alert('Enter your name.');
+        button {
+          width: 100%;
+          padding: 15px;
+          margin-top: 13px;
+          border: none;
+          border-radius: 9px;
+          background: #c4a45b;
+          color: #102016;
+          font-size: 15px;
+          font-weight: bold;
+          cursor: pointer;
+        }
 
-    try {
-      setBusy(true);
+        button:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
 
-      if (auth.currentUser?.email !== TEACHER_EMAIL) {
-        await teacherLogin();
-        return;
-      }
+        .secondary {
+          background: transparent;
+          border: 1px solid #c4a45b;
+          color: #e6d6a8;
+        }
 
-      let code;
-      let roomRef;
-      let exists = true;
+        .code {
+          font-size: 35px;
+          letter-spacing: 8px;
+          color: #e2c77e;
+          padding: 18px;
+          border: 1px dashed #c4a45b;
+          border-radius: 10px;
+          margin: 20px 0;
+        }
 
-      while (exists) {
-        code = Math.random().toString(36).substring(2, 8).toUpperCase();
-        roomRef = doc(db, 'rooms', code);
-        const existing = await getDoc(roomRef);
-        exists = existing.exists();
-      }
+        .player {
+          padding: 13px;
+          margin: 9px 0;
+          background: #18382a;
+          border: 1px solid #45624e;
+          border-radius: 8px;
+          text-align: left;
+        }
 
-      await setDoc(roomRef, {
-        roomCode: code,
-        teacherUid: auth.currentUser.uid,
-        teacherEmail: auth.currentUser.email,
-        teacherName: name.trim(),
-        status: 'waiting',
-        createdAt: serverTimestamp()
-      });
+        .muted {
+          color: #b7c3b5;
+          font-size: 14px;
+        }
+      `}</style>
 
-      setRoomCode(code);
-      setRole('teacher');
-      setScreen('lobby');
-    } catch (error) {
-      alert('Could not create room: ' + error.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+      <section className="panel">
 
-  async function joinGame() {
-    if (!name.trim() || !roomCode.trim()) {
-      return alert('Enter your name and room code.');
-    }
+        {screen === 'home' && (
+          <>
+            <h1>LINGO</h1>
+            <h2>SURVIVOR</h2>
+            <p className="tagline">
+              Think Fast. Speak Smart. Survive Together.
+            </p>
 
-    try {
-      setBusy(true);
+            <button
+              onClick={teacherLogin}
+              disabled={busy}
+            >
+              {busy ? 'PLEASE WAIT...' : 'TEACHER: CREATE GAME'}
+            </button>
 
-      let user = auth.currentUser;
+            <button
+              className="secondary"
+              onClick={() => setScreen('join')}
+            >
+              JOIN GAME
+            </button>
+          </>
+        )}
 
-      if (!user || user.email) {
-        const result = await signInAnonymously(auth);
-        user = result.user;
-      } else if (!user.isAnonymous) {
-        const result = await signInAnonymously(auth);
-        user = result.user;
-      }
+        {screen === 'create' && (
+          <>
+            <h2>CREATE YOUR GAME</h2>
 
-      const code = roomCode.trim().toUpperCase();
-      const roomRef = doc(db, 'rooms', code);
-      const room = await getDoc(roomRef);
+            <input
+              placeholder="Teacher name"
+              value={name}
+              onChange={e => setName(e.target.value)}
+            />
 
-      if (!room.exists()) {
-        return alert('Room not found. Check the code.');
-      }
+            <button
+              onClick={createGame}
+              disabled={busy}
+            >
+              {busy ? 'CREATING...' : 'CREATE ROOM'}
+            </button>
 
-      if (room.data().status !== 'waiting') {
-        return alert('This game has already started.');
-      }
+            <button
+              className="secondary"
+              onClick={() => setScreen('home')}
+            >
+              BACK
+            </button>
+          </>
+        )}
 
-      await setDoc(doc(db, 'rooms', code, 'players', user.uid), {
-        uid: user.uid,
-        name: name.trim(),
-        joinedAt: serverTimestamp()
-      });
+        {screen === 'join' && (
+          <>
+            <h2>JOIN THE SURVIVAL</h2>
 
-      setRoomCode(code);
-      setRole('player');
-      setScreen('lobby');
-    } catch (error) {
-      alert('Could not join room: ' + error.message);
-    } finally {
-      setBusy(false);
-    }
-  }
+            <input
+              placeholder="Your name"
+              value={name}
+              onChange={e => setName(e.target.value)}
+            />
 
-  useEffect(() => {
-    if (screen !== 'lobby' || !roomCode) return;
+            <input
+              placeholder="Room code"
+              value={roomCode}
+              onChange={e => setRoomCode(e.target.value.toUpperCase())}
+            /><button
+              onClick={joinGame}
+              disabled={busy}
+            >
+              {busy ? 'JOINING...' : 'JOIN ROOM'}
+            </button>
 
-    const playersRef = collection(db, 'rooms', roomCode, 'players');
+            <button
+              className="secondary"
+              onClick={() => setScreen('home')}
+            >
+              BACK
+            </button>
+          </>
+        )}
 
-    const unsubscribe = onSnapshot(playersRef, snapshot => {
-      setPlayers(snapshot.docs.map(item => item.data()));
-    }, error => {
-      console.error(error);
-    });
+        {screen === 'lobby' && (
+          <>
+            <h2>SURVIVOR LOBBY</h2>
 
-    return () => unsubscribe();
-  }, [screen, roomCode]);
+            <p className="muted">YOUR ROOM CODE</p>
+            <div className="code">{roomCode}</div>
 
-  return (
-    <main className="game">
-      <style>{`
-        * { box-sizing: border-box; }
-        body {
-          margin: 0;
-          background: #071712;
-          color: #f5f0df;</p>
             <h3>Players ({players.length})</h3>
+
+            {players.length === 0 && (
+              <p className="muted">
+                Waiting for survivors to join...
+              </p>
+            )}
+
             {players.map((player, index) => (
               <div className="player" key={player.uid || index}>
                 {player.name}
               </div>
             ))}
+
             {role === 'teacher' && (
-              <p>Waiting for survivors to join...</p>
+              <p className="muted">
+                Waiting for survivors to join...
+              </p>
             )}
-          </div>
+          </>
         )}
 
       </section>
