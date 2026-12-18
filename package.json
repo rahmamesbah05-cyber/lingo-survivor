@@ -1,6 +1,6 @@
 
 {
-  "name": "lingo-survivor-game",
+  "name": "survivor-game-web",
   "private": true,
   "version": "1.0.0",
   "type": "module",
