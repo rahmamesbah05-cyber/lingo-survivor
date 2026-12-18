@@ -42,29 +42,85 @@ input {
   background:
     linear-gradient(
       180deg,
-      rgba(0, 0, 0, .12),
+      rgba(0, 0, 0, .10),
       rgba(0, 0, 0, .08) 45%,
       rgba(0, 0, 0, .42)
     ),
-    url('../file_000000006104821097426972a8edb987.png')
+    url('/file_000000006cb881f491b45994aae90399.png')
     center center / cover no-repeat;
 
   background-color: #071b14;
   background-attachment: fixed;
 }
 
+/* CINEMATIC LIGHT */
+
 .game::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
 
-  background: radial-gradient(
-    ellipse at center,
-    transparent 25%,
-    rgba(0, 0, 0, .38) 100%
-  );
+  background:
+    radial-gradient(
+      ellipse at 50% 35%,
+      transparent 20%,
+      rgba(0, 0, 0, .15) 65%,
+      rgba(0, 0, 0, .55) 100%
+    );
+
+  animation: islandLight 8s ease-in-out infinite alternate;
+}
+
+/* MOVING MIST AND ATMOSPHERE */
+
+.game::after {
+  content: "";
+  position: absolute;
+  inset: -15%;
+  z-index: 0;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 65%,
+      rgba(190, 213, 180, .12),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 85% 35%,
+      rgba(225, 207, 157, .10),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      rgba(20, 105, 78, .15),
+      transparent 45%
+    );
+
+  animation: mistDrift 18s ease-in-out infinite alternate;
+}
+
+@keyframes islandLight {
+  from {
+    opacity: .65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mistDrift {
+  0% {
+    transform: translateX(-2%) translateY(1%);
+  }
+  50% {
+    transform: translateX(2%) translateY(-1%);
+  }
+  100% {
+    transform: translateX(-1%) translateY(2%);
+  }
 }
 
 /* CONTENT POSITION */
@@ -107,6 +163,21 @@ input {
   box-shadow:
     0 0 18px rgba(230, 180, 91, .25),
     inset 0 0 15px rgba(230, 180, 91, .15);
+
+  animation: emblemGlow 4s ease-in-out infinite;
+}
+
+@keyframes emblemGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 18px rgba(230, 180, 91, .25),
+      inset 0 0 15px rgba(230, 180, 91, .15);
+  }
+  50% {
+    box-shadow:
+      0 0 30px rgba(255, 203, 105, .55),
+      inset 0 0 20px rgba(230, 180, 91, .3);
+  }
 }
 
 .brand-kicker {
@@ -196,7 +267,6 @@ input {
   0%, 100% {
     transform: translateY(0);
   }
-
   50% {
     transform: translateY(-9px);
   }
@@ -216,7 +286,6 @@ input {
     opacity: 0;
     transform: translateY(18px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -316,7 +385,8 @@ input {
 }
 
 .wood-button:active {
-  transform: translateY(1px);
+  transform: scale(.97);
+  filter: brightness(1.3);
 }
 
 .wood-button:disabled {
@@ -498,6 +568,19 @@ input {
     margin-top: 22px;
   }
 }
+
+/* REDUCE MOTION WHEN REQUESTED BY DEVICE */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
 
 
 
