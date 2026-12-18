@@ -1,85 +1,106 @@
-.stage p {
-          color: #aebbb2;
-          font-size: 13px;
-          line-height: 1.6;
-        }
-
-        footer {
-          padding: 25px;
+.footer {
+          position: absolute;
+          bottom: 22px;
+          left: 0;
+          right: 0;
           text-align: center;
-          color: #8e9b91;
-          background: #06130f;
-          font-size: 12px;
-          letter-spacing: 2px;
+          color: #a8b2a8;
+          font-size: 10px;
+          letter-spacing: 3px;
         }
 
-        @media (max-width: 600px) {
-          .navbar {
-            padding: 20px;
-          }
-
-          .hero {
-            padding: 65px 25px;
-            min-height: 520px;
-          }
-
-          .stages {
-            padding: 50px 20px;
-          }
-
-          .section-heading {
-            font-size: 26px;
-          }
+        @media(max-width:600px) {
+          .nav { padding: 0 6%; height: 70px; }
+          .brand { font-size: 16px; }
+          .club { font-size: 9px; }
+          .content { padding: 55px 7%; }
+          .panel { padding: 25px; }
+          .subtitle { font-size: 14px; }
+          .footer { font-size: 8px; }
         }
       `}</style>
 
-      <header className="navbar">
-        <div>
-          <div className="logo">LINGO SURVIVOR</div>
-          <div className="tagline">
-            THINK FAST. SPEAK SMART. SURVIVE TOGETHER.
-          </div>
-        </div>
-      </header>
+      <main className="game">
+        <header className="nav">
+          <div className="brand">LINGO SURVIVOR</div>
+          <div className="club">LINGO CLUB</div>
+        </header>
 
-      <section className="hero">
-        <div className="eyebrow">THE ULTIMATE SURVIVAL CHALLENGE</div>
+        <section className="content">
+          {screen === 'home' && (
+            <div className="hero">
+              <div className="eyebrow">THE ULTIMATE SURVIVAL CHALLENGE</div>
+              <h1>THINK FAST.<br />
+                <span>SURVIVE</span><br />TOGETHER.
+              </h1>
+              <p className="subtitle">
+                One island. Many challenges. One chance to survive.
+                Work together, use your English, and prove your team
+                has what it takes.
+              </p>
+              <div className="buttons">
+                <button className="primary"
+                  onClick={() => setScreen('create')}>
+                  CREATE GAME
+                </button>
+                <button className="secondary"
+                  onClick={() => setScreen('join')}>
+                  JOIN GAME
+                </button>
+              </div>
+            </div>
+          )}
 
-        <h1>
-          ONLY THE <span>BRAVE</span> SURVIVE.
-        </h1>
+          {screen === 'create' && (
+            <div className="panel">
+              <h2>Create Your Game</h2>
+              <p>Enter your name to begin your survival adventure.</p>
+              <input
+                placeholder="Your name"
+                value={playerName}
+                onChange={e => setPlayerName(e.target.value)}
+              />
+              <button className="primary"
+                onClick={() => alert('Game creation will be connected to Firebase in the next step.')}
+                disabled={!playerName.trim()}>
+                CONTINUE
+              </button>
+              <button className="back" onClick={() => setScreen('home')}>
+                ← BACK
+              </button>
+            </div>
+          )}
 
-        <p className="intro">
-          Stranded on a mysterious island, your English skills
-          are your greatest weapon. Make decisions, build
-          alliances, solve challenges and fight to survive.
-        </p>
+          {screen === 'join' && (
+            <div className="panel">
+              <h2>Join a Game</h2>
+              <p>Enter your name and the room code given by your Game Master.</p>
+              <input
+                placeholder="Your name"
+                value={playerName}
+                onChange={e => setPlayerName(e.target.value)}
+              />
+              <input
+                placeholder="Room code"
+                value={roomCode}
+                onChange={e => setRoomCode(e.target.value)}
+              />
+              <button className="primary"
+                onClick={() => alert('Joining a multiplayer room will be connected to Firebase in the next step.')}
+                disabled={!playerName.trim() || !roomCode.trim()}>
+                JOIN THE ADVENTURE
+              </button>
+              <button className="back" onClick={() => setScreen('home')}>
+                ← BACK
+              </button>
+            </div>
+          )}
+        </section>
 
-        <div className="buttons">
-          <button className="btn">CREATE ROOM</button>
-          <button className="btn secondary">JOIN ROOM</button>
-        </div>
-      </section>
-
-      <section className="stages">
-        <div className="section-title">YOUR JOURNEY BEGINS</div>
-        <h2 className="section-heading">FIVE STAGES. ONE SURVIVOR.</h2>
-
-        <div className="stage-grid">
-          {stages.map((stage) => (
-            <article className="stage" key={stage.number}>
-              <div className="stage-number">{stage.number}</div>
-              <div className="stage-icon">{stage.icon}</div>
-              <h3>{stage.title}</h3>
-              <p>{stage.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-
-      <footer>
-        LINGO CLUB · THINK FAST. SPEAK SMART. SURVIVE TOGETHER.
-      </footer>
-    </main>
+        <footer className="footer">
+          AN ADVENTURE BY LINGO CLUB
+        </footer>
+      </main>
+    </>
   );
 }
