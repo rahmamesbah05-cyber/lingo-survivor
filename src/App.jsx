@@ -507,7 +507,6 @@ export default function App() {
     try {
       setBusy(true);
 
-      // Players and teacher can choose an unlocked level.
       await updateDoc(doc(db, 'rooms', roomCode), {
         currentChallengeIndex: firstChallenge,
         answerRevealed: false
@@ -883,26 +882,37 @@ export default function App() {
 
             {roomData.status === 'started' && islandView === 'challenge' && (
               <>
-                <div className="team-card">
+                {/* LEVEL TITLE IN ITS OWN BOX */}
+                <div className="team-card challenge-title-card">
                   <p className="menu-intro">
                     LEVEL {currentChallenge.level} OF 4
                   </p>
-                  <h2>{currentChallenge.title}</h2>
+
+                  <div className="player challenge-title-box">
+                    <h2>{currentChallenge.title}</h2>
+                  </div>
+
                   <p>{currentChallenge.description}</p>
                 </div>
 
-                <div className="team-card">
+                {/* QUESTION IN ITS OWN BOX */}
+                <div className="team-card question-card">
                   <h3>⚔️ THE CHALLENGE</h3>
-                  <p>{currentChallenge.question}</p>
 
+                  <div className="player question-box">
+                    <p>{currentChallenge.question}</p>
+                  </div>
+
+                  {/* ANSWER OPTIONS */}
                   {currentChallenge.options.map((option, index) => (
-                    <div className="player" key={index}>
+                    <div className="player answer-option" key={index}>
                       {String.fromCharCode(65 + index)}. {option}
                     </div>
                   ))}
 
+                  {/* CORRECT ANSWER */}
                   {roomData.answerRevealed && (
-                    <div className="player">
+                    <div className="player correct-answer">
                       <strong>
                         Correct answer: {String.fromCharCode(65 + currentChallenge.answer)}
                       </strong>
@@ -1037,3 +1047,4 @@ export default function App() {
     </main>
   );
 }
+
