@@ -165,17 +165,16 @@ export default function App() {
   return (
     <main className="game">
 
-      <section className="panel adventure-panel">
+      <div className="adventure-scene">
 
         <header className="brand">
 
-          <div className="brand-mark">
-            <span className="brand-compass">✥</span>
-            <span className="brand-leaves">❧</span>
+          <div className="brand-emblem">
+            <span>✥</span>
           </div>
 
           <p className="brand-kicker">
-            THE ULTIMATE SURVIVAL CHALLENGE
+            THE ULTIMATE ADVENTURE
           </p>
 
           <h1 className="brand-title">
@@ -186,8 +185,10 @@ export default function App() {
             SURVIVOR
           </h2>
 
-          <div className="brand-divider">
-            <span>✦</span>
+          <div className="title-ornament">
+            <span>✧</span>
+            <span className="ornament-line"></span>
+            <span>✧</span>
           </div>
 
           <p className="tagline">
@@ -197,10 +198,10 @@ export default function App() {
         </header>
 
         {screen === 'home' && (
-          <div className="screen-content">
+          <section className="menu">
 
-            <p className="section-eyebrow">
-              YOUR ADVENTURE BEGINS HERE
+            <p className="menu-intro">
+              CHOOSE YOUR DESTINY
             </p>
 
             <button
@@ -208,24 +209,30 @@ export default function App() {
               onClick={teacherLogin}
               disabled={busy}
             >
-              {busy ? 'PLEASE WAIT...' : '⚑  TEACHER: CREATE GAME'}
+              <span className="plank-symbol">✦</span>
+              <span>
+                {busy ? 'PLEASE WAIT...' : 'TEACHER • CREATE GAME'}
+              </span>
+              <span className="plank-arrow">›</span>
             </button>
 
             <button
-              className="wood-button secondary"
+              className="wood-button"
               onClick={() => setScreen('join')}
             >
-              ⚒  JOIN THE EXPEDITION
+              <span className="plank-symbol">✧</span>
+              <span>JOIN THE ADVENTURE</span>
+              <span className="plank-arrow">›</span>
             </button>
 
-          </div>
+          </section>
         )}
 
         {screen === 'create' && (
-          <div className="screen-content">
+          <section className="menu form-menu">
 
-            <p className="section-eyebrow">
-              PREPARE YOUR EXPEDITION
+            <p className="menu-intro">
+              YOUR EXPEDITION STARTS HERE
             </p>
 
             <h2 className="screen-title">
@@ -233,7 +240,7 @@ export default function App() {
             </h2>
 
             <input
-              placeholder="Teacher name"
+              placeholder="Enter your name"
               value={name}
               onChange={e => setName(e.target.value)}
             />
@@ -243,38 +250,42 @@ export default function App() {
               onClick={createGame}
               disabled={busy}
             >
-              {busy ? 'CREATING...' : '⚑  CREATE ROOM'}
+              <span className="plank-symbol">✦</span>
+              <span>{busy ? 'CREATING...' : 'CREATE ROOM'}</span>
+              <span className="plank-arrow">›</span>
             </button>
 
             <button
-              className="wood-button secondary"
+              className="wood-button back-button"
               onClick={() => setScreen('home')}
             >
-              BACK
+              <span className="plank-symbol">‹</span>
+              <span>GO BACK</span>
+              <span className="plank-arrow">‹</span>
             </button>
 
-          </div>
+          </section>
         )}
 
         {screen === 'join' && (
-          <div className="screen-content">
+          <section className="menu form-menu">
 
-            <p className="section-eyebrow">
-              A NEW JOURNEY AWAITS
+            <p className="menu-intro">
+              THE ISLAND IS WAITING
             </p>
 
             <h2 className="screen-title">
-              JOIN THE SURVIVAL
+              JOIN THE ADVENTURE
             </h2>
 
             <input
-              placeholder="Your name"
+              placeholder="Your adventurer name"
               value={name}
               onChange={e => setName(e.target.value)}
             />
 
             <input
-              placeholder="Room code"
+              placeholder="Enter room code"
               value={roomCode}
               onChange={e => setRoomCode(e.target.value.toUpperCase())}
             />
@@ -284,23 +295,27 @@ export default function App() {
               onClick={joinGame}
               disabled={busy}
             >
-              {busy ? 'JOINING...' : '⚑  JOIN EXPEDITION'}
+              <span className="plank-symbol">✦</span>
+              <span>{busy ? 'JOINING...' : 'ENTER THE ISLAND'}</span>
+              <span className="plank-arrow">›</span>
             </button>
 
             <button
-              className="wood-button secondary"
+              className="wood-button back-button"
               onClick={() => setScreen('home')}
             >
-              BACK
+              <span className="plank-symbol">‹</span>
+              <span>GO BACK</span>
+              <span className="plank-arrow">‹</span>
             </button>
 
-          </div>
+          </section>
         )}
 
         {screen === 'lobby' && (
-          <div className="screen-content">
+          <section className="menu lobby-menu">
 
-            <p className="section-eyebrow">
+            <p className="menu-intro">
               THE EXPEDITION IS GATHERING
             </p>
 
@@ -328,7 +343,7 @@ export default function App() {
 
             {players.map((player, index) => (
               <div className="player" key={player.uid || index}>
-                ⚑ {player.name}
+                <span>✦</span> {player.name}
               </div>
             ))}
 
@@ -338,19 +353,18 @@ export default function App() {
               </p>
             )}
 
-          </div>
+          </section>
         )}
 
         <footer className="game-footer">
-          <span>✦</span>
-          LINGO CLUB
-          <span>✦</span>
+          ✧ LINGO CLUB ✧
         </footer>
 
-      </section>
+      </div>
 
     </main>
   );
 }
+
 
 
