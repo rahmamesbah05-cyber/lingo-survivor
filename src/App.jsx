@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 
 import {
@@ -34,121 +33,77 @@ const TEAMS = [
 const LEVELS = [
   {
     id: 1,
-    title: 'THE LOST MAP',
-    subtitle: 'Find the hidden treasure',
-    icon: '🗺️',
+    title: 'THE MISSING COMPASS',
+    subtitle: 'Question your assumptions',
+    icon: '🧭',
     challenges: [
       {
-        question: 'A treasure map says: "Find the place where the sky meets the sea." Where should the pirates look?',
+        question: 'A pirate crew reaches an island using a compass that points north only when the ship is moving. Once they stop, the needle begins spinning. The captain claims the compass is broken. An old sailor disagrees. What is the strongest reason for his disagreement?',
         options: [
-          'Under the water',
-          'At the horizon',
-          'Inside a cave',
-          'Near a mountain'
+          'The compass may be responding to something that changes when the ship stops.',
+          'A compass cannot function accurately near an island.',
+          'The captain has mistaken the direction of the island for north.',
+          "The needle's movement proves that someone has tampered with it."
         ],
-        answer: 1,
-        explanation: 'The horizon is the line where the sky seems to meet the sea.'
-      },
-      {
-        question: 'A pirate captain gives his crew the wrong directions to avoid an enemy ship. What is he doing?',
-        options: [
-          'Making a mistake',
-          'Lying on purpose',
-          'Asking for help',
-          'Giving a warning'
-        ],
-        answer: 1,
-        explanation: 'He is using deception: making someone believe something that is not true.'
+        answer: 0,
+        explanation: 'The key clue is the change in needle behaviour when ship stops. It suggests movement may be connected to an external condition, although exact cause is not established.'
       }
     ]
   },
   {
     id: 2,
-    title: 'THE MUTINY',
-    subtitle: "Survive the crew's rebellion",
-    icon: '⚔️',
+    title: 'THE CONVENIENT WITNESS',
+    subtitle: 'Separate facts from assumptions',
+    icon: '⚖️',
     challenges: [
       {
-        question: 'The crew is unhappy with their captain. They decide to remove him from power. What is this called?',
+        question: 'After a mutiny, three pirates are questioned. One says he saw the first officer leave the captain\'s cabin before the alarm. Another confirms seeing him near the stairs. The third insists the first officer never left the deck. Later, it is discovered that the alarm had been deliberately delayed. Which detail most seriously weakens the third pirate\'s testimony?',
         options: [
-          'A battle',
-          'A mutiny',
-          'A journey',
-          'A rescue'
+          'He was the only witness who claimed the officer stayed on deck.',
+          'The delayed alarm means the timeline used to judge the officer\'s movements may be unreliable.',
+          'The first two witnesses may have agreed on their stories beforehand.',
+          'The officer had a reason to visit the captain\'s cabin.'
         ],
         answer: 1,
-        explanation: 'A mutiny is a rebellion against the person in charge of a ship.'
-      },
-      {
-        question: 'What could help a pirate crew avoid fights over treasure?',
-        options: [
-          'Let everyone take what they want.',
-          'Give everything to the captain.',
-          'Agree on rules before sharing.',
-          'Let the strongest pirate decide.'
-        ],
-        answer: 2,
-        explanation: 'Agreed rules help the crew share treasure fairly and avoid arguments.'
+        explanation: 'A deliberately delayed alarm makes the assumed sequence of events unreliable. Without a trustworthy timeline, the witness’s claim cannot be evaluated as confidently.'
       }
     ]
   },
   {
     id: 3,
-    title: 'THE GHOST SHIP',
-    subtitle: 'Discover the mystery at sea',
-    icon: '🚢',
+    title: 'THE PRICE OF LOYALTY',
+    subtitle: 'Read between the lines',
+    icon: '💰',
     challenges: [
       {
-        question: 'A ship is found drifting at sea with no people on board. Its supplies are still there. What is the best description?',
+        question: 'The captain announces that whoever identifies the traitor will receive half the treasure. Immediately, the crew begins accusing one another. Yet the captain already knows who the traitor is. What is the most plausible strategic purpose behind his announcement?',
         options: [
-          'A fishing boat',
-          'An abandoned ship',
-          'A rescue ship',
-          'A royal ship'
+          'To make the traitor confess by offering an incentive to the others.',
+          'To identify which crew members are willing to sacrifice loyalty for personal gain.',
+          'To create conflict that will distract the crew from the treasure\'s location.',
+          'To test whether the crew trusts his judgement more than their own.'
         ],
         answer: 1,
-        explanation: 'An abandoned ship is a vessel left without its crew.'
-      },
-      {
-        question: 'A pirate ship needs to move forward, but the wind is blowing in the wrong direction. What can the sailors do?',
-        options: [
-          'Turn the ship from side to side.',
-          'Stop the ship forever.',
-          'Throw the sails into the sea.',
-          'Jump into the water.'
-        ],
-        answer: 0,
-        explanation: 'Sailors can change direction in a zigzag pattern to move against the wind.'
+        explanation: 'Since the captain already knows the traitor’s identity, the reward is more plausibly a test of the crew. Their reactions reveal who is willing to betray trust for personal gain.'
       }
     ]
   },
   {
     id: 4,
-    title: 'THE FINAL ESCAPE',
-    subtitle: 'Escape with the legendary treasure',
+    title: 'THE LAST MESSAGE',
+    subtitle: 'Decipher the final mystery',
     icon: '💀',
     challenges: [
       {
-        question: 'A pirate finds a treasure chest but refuses to share it with the crew. Which word best describes his behaviour?',
+        question: 'A dying pirate leaves the following message: “The treasure is safe where no man has buried it. Seek the place where the dead are remembered, but never mourned.” The crew searches the island and finds three locations: a cemetery where pirates are buried; a ruined theatre where the crew once celebrated a victory; and a memorial wall bearing the names of sailors lost at sea. Which location best fits the message, and why?',
         options: [
-          'Generous',
-          'Selfish',
-          'Honest',
-          'Courageous'
+          'The cemetery, because the dead are physically present there.',
+          'The theatre, because memories of the dead can survive through stories.',
+          'The memorial wall, because it commemorates the dead without necessarily being a place of burial or mourning.',
+          'Any of the three, because the message deliberately avoids identifying a specific location.'
         ],
-        answer: 1,
-        explanation: 'A selfish person thinks only about their own needs and interests.'
-      },
-      {
-        question: 'The captain says: "We must abandon ship!" What does he mean?',
-        options: [
-          'Repair the ship.',
-          'Leave the ship.',
-          'Attack another ship.',
-          'Hide the treasure.'
-        ],
-        answer: 1,
-        explanation: 'To abandon ship means to leave it, usually because it is dangerous.'
+        answer: 2,
+        explanation: 'The memorial wall is the strongest fit: it preserves the names and memory of the dead without being a burial place or necessarily a place of mourning.'
       }
     ]
   }
@@ -161,21 +116,20 @@ const INITIAL_SCORES = {
   lion: 0
 };
 
-function getChallengeIndex(levelId, questionIndex = 0) {
-  return (levelId - 1) * 2 + questionIndex;
+function getChallengeIndex(levelId) {
+  return levelId - 1;
 }
 
 function getLevelFromIndex(index) {
-  return Math.min(4, Math.floor(index / 2) + 1);
+  return Math.min(4, Math.max(1, index + 1));
 }
 
 function getChallenge(index) {
   const levelId = getLevelFromIndex(index);
   const level = LEVELS[levelId - 1];
-  const questionIndex = index % 2;
 
   return {
-    ...level.challenges[questionIndex],
+    ...level.challenges[0],
     level: level.id,
     title: level.title,
     description: level.subtitle
@@ -432,8 +386,7 @@ export default function App() {
       setBusy(false);
     }
   }
-
-  async function startGame() {
+    async function startGame() {
     if (role !== 'teacher' || !roomCode) return;
 
     if (players.length !== 20) {
@@ -552,15 +505,6 @@ export default function App() {
     if (role !== 'teacher') return;
 
     const levelId = getLevelFromIndex(currentIndex);
-    const nextInLevel = currentIndex + 1;
-
-    if (nextInLevel < getChallengeIndex(levelId + 1)) {
-      await updateGame({
-        currentChallengeIndex: nextInLevel,
-        answerRevealed: false
-      });
-      return;
-    }
 
     if (levelId < 4) {
       await updateGame({
@@ -803,8 +747,7 @@ export default function App() {
             )}
           </section>
         )}
-
-        {screen === 'island' && roomData && (
+                {screen === 'island' && roomData && (
           <section className="menu island-menu">
 
             {previewMode && (
@@ -882,7 +825,6 @@ export default function App() {
 
             {roomData.status === 'started' && islandView === 'challenge' && (
               <>
-                {/* LEVEL TITLE IN ITS OWN BOX */}
                 <div className="team-card challenge-title-card">
                   <p className="menu-intro">
                     LEVEL {currentChallenge.level} OF 4
@@ -895,7 +837,6 @@ export default function App() {
                   <p>{currentChallenge.description}</p>
                 </div>
 
-                {/* QUESTION IN ITS OWN BOX */}
                 <div className="team-card question-card">
                   <h3>⚔️ THE CHALLENGE</h3>
 
@@ -903,14 +844,12 @@ export default function App() {
                     <p>{currentChallenge.question}</p>
                   </div>
 
-                  {/* ANSWER OPTIONS */}
                   {currentChallenge.options.map((option, index) => (
                     <div className="player answer-option" key={index}>
                       {String.fromCharCode(65 + index)}. {option}
                     </div>
                   ))}
 
-                  {/* CORRECT ANSWER */}
                   {roomData.answerRevealed && (
                     <div className="player correct-answer">
                       <strong>
