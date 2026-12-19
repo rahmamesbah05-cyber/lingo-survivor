@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 
 import {
@@ -29,6 +30,13 @@ const TEAMS = [
   { id: 'snake', name: 'Snake Tribe', symbol: '🐍' },
   { id: 'lion', name: 'Lion Tribe', symbol: '🦁' }
 ];
+
+const EMPTY_ANSWERS = {
+  wolf: null,
+  eagle: null,
+  snake: null,
+  lion: null
+};
 
 const LEVELS = [
   {
@@ -229,7 +237,8 @@ export default function App() {
         unlockedLevel: 1,
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
-        answerRevealed: false
+        answerRevealed: false,
+        teamAnswers: { ...EMPTY_ANSWERS }
       });
 
       setScreen('island');
@@ -282,6 +291,7 @@ export default function App() {
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
+        teamAnswers: { ...EMPTY_ANSWERS },
         createdAt: serverTimestamp()
       });
 
@@ -334,26 +344,17 @@ export default function App() {
           return playerSnapshot.data().teamId;
         }
 
-        const count = room.playerCount || 0;
-
-        if (count >= 20) {
-          throw new Error('The room is full. Maximum 20 players.');
-        }
-
-        const teamCounts = room.teamCounts || {
-          wolf: 0,
-          eagle: 0,
-          snake: 0,
-          lion: 0
-        };
+        const teamCounts = room.teamCounts || { ...EMPTY_ANSWERS };
 
         const team = TEAMS.find(
-          item => (teamCounts[item.id] || 0) < 5
+          item => (teamCounts[item.id] || 0) === 0
         );
 
         if (!team) {
-          throw new Error('All teams are full.');
+          throw new Error('All four teams already have a player.');
         }
+
+        const count = room.playerCount || 0;
 
         transaction.set(playerRef, {
           uid: user.uid,
@@ -367,7 +368,7 @@ export default function App() {
           playerCount: count + 1,
           teamCounts: {
             ...teamCounts,
-            [team.id]: (teamCounts[team.id] || 0) + 1
+            [team.id]: 1
           }
         });
 
@@ -386,11 +387,16 @@ export default function App() {
       setBusy(false);
     }
   }
-    async function startGame() {
+
+  async function startGame() {
     if (role !== 'teacher' || !roomCode) return;
 
-    if (players.length !== 20) {
-      return alert('You need exactly 20 players to start the game.');
+    const allTeamsJoined = TEAMS.every(team =>
+      players.some(player => player.teamId === team.id)
+    );
+
+    if (players.length !== 4 || !allTeamsJoined) {
+      return alert('All four teams must join before starting the game.');
     }
 
     try {
@@ -403,6 +409,7 @@ export default function App() {
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
+        teamAnswers: { ...EMPTY_ANSWERS },
         startedAt: serverTimestamp()
       });
 
@@ -450,7 +457,8 @@ export default function App() {
       setRoomData(previous => ({
         ...previous,
         currentChallengeIndex: firstChallenge,
-        answerRevealed: false
+        answerRevealed: false,
+        teamAnswers: { ...EMPTY_ANSWERS }
       }));
 
       setIslandView('challenge');
@@ -462,7 +470,8 @@ export default function App() {
 
       await updateDoc(doc(db, 'rooms', roomCode), {
         currentChallengeIndex: firstChallenge,
-        answerRevealed: false
+        answerRevealed: false,
+        teamAnswers: { ...EMPTY_ANSWERS }
       });
 
       setIslandView('challenge');
@@ -474,6 +483,48 @@ export default function App() {
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function selectAnswer(answerIndex) {
+    if (
+      role !== 'player' ||
+      !myTeam ||
+      roomData?.answerRevealed ||
+      roomData?.status !== 'started' ||
+      eliminatedTeams.includes(myTeam)
+    ) {
+      return;
+    }
+
+    try {
+      const roomRef = doc(db, 'rooms', roomCode);
+
+      await runTransaction(db, async transaction => {
+        const snapshot = await transaction.get(roomRef);
+
+        if (!snapshot.exists()) {
+          throw new Error('Game room not found.');
+        }
+
+        const data = snapshot.data();
+
+        if (data.status !== 'started' || data.answerRevealed) {
+          throw new Error('Answer selection is closed.');
+        }
+
+        const currentAnswers = data.teamAnswers || { ...EMPTY_ANSWERS };
+
+        transaction.update(roomRef, {
+          teamAnswers: {
+            ...currentAnswers,
+            [myTeam]: answerIndex
+          }
+        });
+      });
+
+    } catch (error) {
+      alert('Could not submit your answer: ' + error.message);
     }
   }
 
@@ -506,12 +557,13 @@ export default function App() {
 
     const levelId = getLevelFromIndex(currentIndex);
 
-    if (levelId < 4) {
-      await updateGame({
-        unlockedLevel: Math.max(unlockedLevel, levelId + 1),
-        answerRevealed: false
-      });
-    }
+    await updateGame({
+      ...(levelId < 4
+        ? { unlockedLevel: Math.max(unlockedLevel, levelId + 1) }
+        : {}),
+      answerRevealed: false,
+      teamAnswers: { ...EMPTY_ANSWERS }
+    });
 
     setIslandView('map');
   }
@@ -709,29 +761,40 @@ export default function App() {
             <p className="muted">YOUR ROOM CODE</p>
             <div className="code">{roomCode}</div>
 
-            <h3 className="players-title">SURVIVORS ({players.length}/20)</h3>
+            <h3 className="players-title">
+              SURVIVORS ({players.length}/4)
+            </h3>
 
             <p className="muted">
-              {players.length < 20
-                ? `Waiting for ${20 - players.length} more players...`
-                : 'All survivors have arrived!'}
+              {players.length < 4
+                ? `Waiting for ${4 - players.length} more teams...`
+                : 'All four teams have arrived!'}
             </p>
 
             {TEAMS.map(team => {
-              const members = players.filter(player => player.teamId === team.id);
+              const members = players.filter(
+                player => player.teamId === team.id
+              );
 
               return (
                 <div className="team-card" key={team.id}>
-                  <h3>{team.symbol} {team.name} ({members.length}/5)</h3>
+                  <h3>{team.symbol} {team.name} ({members.length}/1)</h3>
+
                   {members.map(player => (
-                    <div className="player" key={player.uid}>✦ {player.name}</div>
+                    <div className="player" key={player.uid}>
+                      ✦ {player.name}
+                    </div>
                   ))}
                 </div>
               );
             })}
 
             {role === 'teacher' && (
-              <button className="wood-button" onClick={startGame} disabled={busy || players.length !== 20}>
+              <button
+                className="wood-button"
+                onClick={startGame}
+                disabled={busy || players.length !== 4}
+              >
                 <span className="plank-symbol">✦</span>
                 <span>{busy ? 'STARTING...' : 'START GAME'}</span>
                 <span className="plank-arrow">›</span>
@@ -747,11 +810,14 @@ export default function App() {
             )}
           </section>
         )}
-                {screen === 'island' && roomData && (
+
+        {screen === 'island' && roomData && (
           <section className="menu island-menu">
 
             {previewMode && (
-              <p className="muted">✨ TEACHER PREVIEW MODE — TEST GAME ONLY</p>
+              <p className="muted">
+                ✨ TEACHER PREVIEW MODE — TEST GAME ONLY
+              </p>
             )}
 
             <p className="menu-intro">
@@ -761,7 +827,9 @@ export default function App() {
             </p>
 
             <h2 className="screen-title">
-              {roomData.status === 'finished' ? 'THE SURVIVORS' : 'WELCOME TO THE ISLAND'}
+              {roomData.status === 'finished'
+                ? 'THE SURVIVORS'
+                : 'WELCOME TO THE ISLAND'}
             </h2>
 
             <p className="muted">Room: {roomCode}</p>
@@ -781,6 +849,7 @@ export default function App() {
             {roomData.status === 'started' && islandView === 'map' && (
               <>
                 <h2 className="screen-title">CHOOSE YOUR DESTINATION</h2>
+
                 <p className="muted">
                   Complete each level to unlock the next destination.
                 </p>
@@ -803,7 +872,9 @@ export default function App() {
                         <span>
                           LEVEL {level.id} • {level.title}
                           <small>
-                            {isUnlocked ? level.subtitle : 'Complete the previous level to unlock'}
+                            {isUnlocked
+                              ? level.subtitle
+                              : 'Complete the previous level to unlock'}
                           </small>
                         </span>
 
@@ -844,11 +915,50 @@ export default function App() {
                     <p>{currentChallenge.question}</p>
                   </div>
 
-                  {currentChallenge.options.map((option, index) => (
-                    <div className="player answer-option" key={index}>
-                      {String.fromCharCode(65 + index)}. {option}
-                    </div>
-                  ))}
+                  {currentChallenge.options.map((option, index) => {
+                    const selectedAnswer =
+                      roomData.teamAnswers?.[myTeam];
+
+                    const isSelected = selectedAnswer === index;
+
+                    return (
+                      <button
+                        type="button"
+                        className={`player answer-option ${isSelected ? 'selected-answer' : ''}`}
+                        key={index}
+                        onClick={() => selectAnswer(index)}
+                        disabled={
+                          role !== 'player' ||
+                          roomData.answerRevealed ||
+                          busy ||
+                          eliminatedTeams.includes(myTeam)
+                        }
+                        style={{
+                          width: '100%',
+                          cursor:
+                            role === 'player' && !roomData.answerRevealed
+                              ? 'pointer'
+                              : 'default',
+                          border: isSelected
+                            ? '2px solid #d6b45b'
+                            : undefined,
+                          opacity: isSelected ? 1 : undefined
+                        }}
+                      >
+                        {String.fromCharCode(65 + index)}. {option}
+                        {isSelected ? ' ✓' : ''}
+                      </button>
+                    );
+                  })}
+
+                  {role === 'player' && !roomData.answerRevealed && (
+                    <p className="muted">
+                      {roomData.teamAnswers?.[myTeam] !== null &&
+                      roomData.teamAnswers?.[myTeam] !== undefined
+                        ? 'Your answer has been submitted. You can still change it.'
+                        : 'Choose your team’s answer. You can change it before the reveal.'}
+                    </p>
+                  )}
 
                   {roomData.answerRevealed && (
                     <div className="player correct-answer">
@@ -887,6 +997,25 @@ export default function App() {
                       >
                         BACK TO ISLAND MAP
                       </button>
+                    </div>
+
+                    <div className="team-card">
+                      <h3>📋 LIVE TEAM ANSWERS</h3>
+
+                      {TEAMS.map(team => {
+                        const selectedAnswer =
+                          roomData.teamAnswers?.[team.id];
+
+                        return (
+                          <div className="player" key={team.id}>
+                            {team.symbol} {team.name}:{' '}
+                            {selectedAnswer === null ||
+                            selectedAnswer === undefined
+                              ? 'Waiting for answer...'
+                              : `Selected ${String.fromCharCode(65 + selectedAnswer)}`}
+                          </div>
+                        );
+                      })}
                     </div>
 
                     <div className="team-card">
@@ -940,6 +1069,7 @@ export default function App() {
 
             <div className="team-card">
               <h3>🏆 TEAM LEADERBOARD</h3>
+
               {TEAMS.map(team => (
                 <div className="player" key={team.id}>
                   {team.symbol} {team.name} — {scores[team.id] || 0} points
@@ -960,22 +1090,33 @@ export default function App() {
             )}
 
             {role === 'teacher' && roomData.status === 'started' && (
-              <button className="wood-button back-button" onClick={finishGame}>
+              <button
+                className="wood-button back-button"
+                onClick={finishGame}
+              >
                 FINISH GAME
               </button>
             )}
 
             {previewMode && (
-              <button className="wood-button back-button" onClick={exitPreview}>
+              <button
+                className="wood-button back-button"
+                onClick={exitPreview}
+              >
                 EXIT PREVIEW
               </button>
             )}
 
-            {!previewMode && roomData.status === 'finished' && role === 'teacher' && (
-              <button className="wood-button" onClick={() => setScreen('home')}>
-                BACK TO HOME
-              </button>
-            )}
+            {!previewMode &&
+              roomData.status === 'finished' &&
+              role === 'teacher' && (
+                <button
+                  className="wood-button"
+                  onClick={() => setScreen('home')}
+                >
+                  BACK TO HOME
+                </button>
+              )}
           </section>
         )}
 
@@ -986,4 +1127,5 @@ export default function App() {
     </main>
   );
 }
+
 
