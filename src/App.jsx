@@ -152,19 +152,39 @@ export default function App() {
   const [roomCode, setRoomCode] = useState('');
   const [players, setPlayers] = useState([]);
   const [roomData, setRoomData] = useState(null);
+  const [submittedAnswers, setSubmittedAnswers] = useState([]);
+
   const [role, setRole] = useState('');
   const [myTeam, setMyTeam] = useState('');
   const [busy, setBusy] = useState(false);
   const [previewMode, setPreviewMode] = useState(false);
 
-  const currentIndex = roomData?.currentChallengeIndex ?? 0;
+  // Players choose levels locally. The teacher controls the shared room index.
+  const [playerChallengeIndex, setPlayerChallengeIndex] = useState(0);
+
+  const currentIndex =
+    role === 'player'
+      ? playerChallengeIndex
+      : roomData?.currentChallengeIndex ?? 0;
+
   const currentChallenge = getChallenge(currentIndex);
 
   const scores = roomData?.scores || INITIAL_SCORES;
   const eliminatedTeams = roomData?.eliminatedTeams || [];
   const unlockedLevel = roomData?.unlockedLevel || 1;
 
+  const revealedLevels = roomData?.revealedLevels || [];
+
+  const isCurrentLevelRevealed =
+    revealedLevels.includes(currentIndex);
+
   const myTeamData = TEAMS.find(team => team.id === myTeam);
+
+  const mySubmittedAnswer = submittedAnswers.find(
+    answer =>
+      answer.uid === auth.currentUser?.uid &&
+      answer.challengeIndex === currentIndex
+  );
 
   const activeTeams = TEAMS.filter(
     team => !eliminatedTeams.includes(team.id)
@@ -229,6 +249,8 @@ export default function App() {
       setRoomCode('PREVIEW');
       setMyTeam('wolf');
       setPlayers([]);
+      setSubmittedAnswers([]);
+      setPlayerChallengeIndex(0);
       setIslandView('map');
 
       setRoomData({
@@ -238,6 +260,7 @@ export default function App() {
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
+        revealedLevels: [],
         teamAnswers: { ...EMPTY_ANSWERS }
       });
 
@@ -291,6 +314,7 @@ export default function App() {
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
+        revealedLevels: [],
         teamAnswers: { ...EMPTY_ANSWERS },
         createdAt: serverTimestamp()
       });
@@ -377,6 +401,7 @@ export default function App() {
 
       setPreviewMode(false);
       setMyTeam(assignedTeam);
+      setPlayerChallengeIndex(0);
       setRoomCode(code);
       setRole('player');
       setScreen('lobby');
@@ -409,6 +434,7 @@ export default function App() {
         scores: { ...INITIAL_SCORES },
         eliminatedTeams: [],
         answerRevealed: false,
+        revealedLevels: [],
         teamAnswers: { ...EMPTY_ANSWERS },
         startedAt: serverTimestamp()
       });
@@ -453,12 +479,20 @@ export default function App() {
 
     const firstChallenge = getChallengeIndex(levelId);
 
+    // Player level selection is local and does not update the shared room.
+    if (role === 'player') {
+      setPlayerChallengeIndex(firstChallenge);
+      setIslandView('challenge');
+      return;
+    }
+
+    if (role !== 'teacher') return;
+
     if (previewMode) {
       setRoomData(previous => ({
         ...previous,
         currentChallengeIndex: firstChallenge,
-        answerRevealed: false,
-        teamAnswers: { ...EMPTY_ANSWERS }
+        answerRevealed: false
       }));
 
       setIslandView('challenge');
@@ -470,8 +504,7 @@ export default function App() {
 
       await updateDoc(doc(db, 'rooms', roomCode), {
         currentChallengeIndex: firstChallenge,
-        answerRevealed: false,
-        teamAnswers: { ...EMPTY_ANSWERS }
+        answerRevealed: false
       });
 
       setIslandView('challenge');
@@ -490,7 +523,7 @@ export default function App() {
     if (
       role !== 'player' ||
       !myTeam ||
-      roomData?.answerRevealed ||
+      isCurrentLevelRevealed ||
       roomData?.status !== 'started' ||
       eliminatedTeams.includes(myTeam)
     ) {
@@ -498,38 +531,44 @@ export default function App() {
     }
 
     try {
-      const roomRef = doc(db, 'rooms', roomCode);
+      setBusy(true);
 
-      await runTransaction(db, async transaction => {
-        const snapshot = await transaction.get(roomRef);
+      const user = auth.currentUser;
 
-        if (!snapshot.exists()) {
-          throw new Error('Game room not found.');
+      if (!user) {
+        throw new Error('You are not signed in. Please rejoin the game.');
+      }
+
+      // Each player writes only to their own answer document.
+      await setDoc(
+        doc(db, 'rooms', roomCode, 'answers', user.uid),
+        {
+          uid: user.uid,
+          teamId: myTeam,
+          challengeIndex: currentIndex,
+          answerIndex,
+          updatedAt: serverTimestamp()
         }
-
-        const data = snapshot.data();
-
-        if (data.status !== 'started' || data.answerRevealed) {
-          throw new Error('Answer selection is closed.');
-        }
-
-        const currentAnswers = data.teamAnswers || { ...EMPTY_ANSWERS };
-
-        transaction.update(roomRef, {
-          teamAnswers: {
-            ...currentAnswers,
-            [myTeam]: answerIndex
-          }
-        });
-      });
+      );
 
     } catch (error) {
       alert('Could not submit your answer: ' + error.message);
+    } finally {
+      setBusy(false);
     }
   }
 
   async function revealAnswer() {
-    await updateGame({ answerRevealed: true });
+    if (role !== 'teacher') return;
+
+    const updatedRevealedLevels = [
+      ...new Set([...revealedLevels, currentIndex])
+    ];
+
+    await updateGame({
+      answerRevealed: true,
+      revealedLevels: updatedRevealedLevels
+    });
   }
 
   async function awardPoint(teamId) {
@@ -561,8 +600,7 @@ export default function App() {
       ...(levelId < 4
         ? { unlockedLevel: Math.max(unlockedLevel, levelId + 1) }
         : {}),
-      answerRevealed: false,
-      teamAnswers: { ...EMPTY_ANSWERS }
+      answerRevealed: false
     });
 
     setIslandView('map');
@@ -599,6 +637,8 @@ export default function App() {
     setRoomData(null);
     setRoomCode('');
     setMyTeam('');
+    setSubmittedAnswers([]);
+    setPlayerChallengeIndex(0);
     setIslandView('map');
     setScreen('home');
   }
@@ -610,6 +650,7 @@ export default function App() {
 
     const roomRef = doc(db, 'rooms', roomCode);
     const playersRef = collection(db, 'rooms', roomCode, 'players');
+    const answersRef = collection(db, 'rooms', roomCode, 'answers');
 
     const unsubscribeRoom = onSnapshot(
       roomRef,
@@ -641,9 +682,19 @@ export default function App() {
       error => alert('Could not load players: ' + error.message)
     );
 
+    const unsubscribeAnswers = onSnapshot(
+      answersRef,
+      snapshot => {
+        const list = snapshot.docs.map(item => item.data());
+        setSubmittedAnswers(list);
+      },
+      error => alert('Could not load submitted answers: ' + error.message)
+    );
+
     return () => {
       unsubscribeRoom();
       unsubscribePlayers();
+      unsubscribeAnswers();
     };
   }, [screen, roomCode, previewMode]);
 
@@ -916,9 +967,7 @@ export default function App() {
                   </div>
 
                   {currentChallenge.options.map((option, index) => {
-                    const selectedAnswer =
-                      roomData.teamAnswers?.[myTeam];
-
+                    const selectedAnswer = mySubmittedAnswer?.answerIndex;
                     const isSelected = selectedAnswer === index;
 
                     return (
@@ -929,14 +978,14 @@ export default function App() {
                         onClick={() => selectAnswer(index)}
                         disabled={
                           role !== 'player' ||
-                          roomData.answerRevealed ||
+                          isCurrentLevelRevealed ||
                           busy ||
                           eliminatedTeams.includes(myTeam)
                         }
                         style={{
                           width: '100%',
                           cursor:
-                            role === 'player' && !roomData.answerRevealed
+                            role === 'player' && !isCurrentLevelRevealed
                               ? 'pointer'
                               : 'default',
                           border: isSelected
@@ -951,16 +1000,15 @@ export default function App() {
                     );
                   })}
 
-                  {role === 'player' && !roomData.answerRevealed && (
+                  {role === 'player' && !isCurrentLevelRevealed && (
                     <p className="muted">
-                      {roomData.teamAnswers?.[myTeam] !== null &&
-                      roomData.teamAnswers?.[myTeam] !== undefined
+                      {mySubmittedAnswer
                         ? 'Your answer has been submitted. You can still change it.'
                         : 'Choose your team’s answer. You can change it before the reveal.'}
                     </p>
                   )}
 
-                  {roomData.answerRevealed && (
+                  {isCurrentLevelRevealed && (
                     <div className="player correct-answer">
                       <strong>
                         Correct answer: {String.fromCharCode(65 + currentChallenge.answer)}
@@ -978,7 +1026,7 @@ export default function App() {
                       <button
                         className="wood-button"
                         onClick={revealAnswer}
-                        disabled={busy || roomData.answerRevealed}
+                        disabled={busy || isCurrentLevelRevealed}
                       >
                         REVEAL ANSWER
                       </button>
@@ -1003,14 +1051,18 @@ export default function App() {
                       <h3>📋 LIVE TEAM ANSWERS</h3>
 
                       {TEAMS.map(team => {
-                        const selectedAnswer =
-                          roomData.teamAnswers?.[team.id];
+                        const teamSubmission = submittedAnswers.find(
+                          answer =>
+                            answer.teamId === team.id &&
+                            answer.challengeIndex === currentIndex
+                        );
+
+                        const selectedAnswer = teamSubmission?.answerIndex;
 
                         return (
                           <div className="player" key={team.id}>
                             {team.symbol} {team.name}:{' '}
-                            {selectedAnswer === null ||
-                            selectedAnswer === undefined
+                            {selectedAnswer === undefined
                               ? 'Waiting for answer...'
                               : `Selected ${String.fromCharCode(65 + selectedAnswer)}`}
                           </div>
@@ -1127,5 +1179,6 @@ export default function App() {
     </main>
   );
 }
+
 
 
